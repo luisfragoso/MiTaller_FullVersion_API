@@ -28,16 +28,13 @@ namespace MiTaller.Controllers
     public class AppointmentController : ControllerBase
     {
         private readonly DataContext _context;
-        private readonly FirebaseNotificationService _firebaseNotificationService;
         private readonly AppointmentNotificationService _appointmentNotificationService;
 
         public AppointmentController(
             DataContext context,
-            FirebaseNotificationService firebaseNotificationService,
             AppointmentNotificationService appointmentNotificationService)
         {
             _context = context;
-            _firebaseNotificationService = firebaseNotificationService;
             _appointmentNotificationService = appointmentNotificationService;
         }
 
@@ -300,16 +297,6 @@ namespace MiTaller.Controllers
                     };
                     _context.WorkshopInbox.Add(workshopInbox);
                     await _context.SaveChangesAsync();
-
-                    // TODO: Activar cuando se implementen las notificaciones push Firebase
-                    // Enviar notificación push al taller
-                    //await _firebaseNotificationService.SendNotificationToWorkshopAsync(
-                    //    model.WorkshopId,
-                    //    workshopInbox.Title,
-                    //    workshopInbox.Details,
-                    //    workshopInbox.ParentModelType,
-                    //    new Dictionary<string, string> { { "appointmentId", appointment.Id.ToString() } }
-                    //);
                 }
                 else if (appointment.Status == "Pendiente")
                 {

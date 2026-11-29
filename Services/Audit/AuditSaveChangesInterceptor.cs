@@ -33,6 +33,8 @@ namespace MiTaller.Services.Audit
             // cambio de datos digno de auditoría. Se muestra aparte como
             // "Última conexión" en el detalle del usuario.
             "LastLoginAt",
+            // Push tokens: device identifiers, rotated by the apps on their own
+            "DeviceTokens",
         };
 
         // Filas de auditoría de entidades nuevas cuyo EntityId todavía no se conocía

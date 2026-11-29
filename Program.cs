@@ -10,6 +10,7 @@ using MiTaller.Models.Auth;
 using MiTaller.Models.Customer;
 using MiTaller.Services;
 using MiTaller.Services.Audit;
+using MiTaller.Services.Push;
 using QuestPDF.Infrastructure;
 using System.Text;
 using System.Threading.RateLimiting;
@@ -155,8 +156,11 @@ try
     builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
     builder.Services.AddTransient<IEmailSender, EmailSenderService>();
 
-    // Firebase Notification Service
-    builder.Services.AddScoped<FirebaseNotificationService>();
+    // Every saved bell notification / workshop inbox row also goes out as a phone push (FCM)
+    builder.Services.AddSingleton<PushQueue>();
+    builder.Services.AddSingleton<PushSender>();
+    builder.Services.AddScoped<PushNotificationInterceptor>();
+    builder.Services.AddHostedService<PushDispatcherService>();
 
     // Notificaciones de citas (in-app + correo) y el job que las dispara
     // (recordatorio ~1 día antes, cancelación automática ~4h antes si sigue "Pendiente").
@@ -213,7 +217,9 @@ try
             {
                 sqlOptions.EnableRetryOnFailure(maxRetryCount: 10, maxRetryDelay: TimeSpan.FromSeconds(5), errorNumbersToAdd: null);
             });
-        options.AddInterceptors(serviceProvider.GetRequiredService<AuditSaveChangesInterceptor>());
+        options.AddInterceptors(
+            serviceProvider.GetRequiredService<AuditSaveChangesInterceptor>(),
+            serviceProvider.GetRequiredService<PushNotificationInterceptor>());
     });
 
     // QuestPDF licencia gratuita

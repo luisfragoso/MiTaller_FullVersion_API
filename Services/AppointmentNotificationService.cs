@@ -13,23 +13,19 @@ namespace MiTaller.Services
     /// Centraliza las 4 notificaciones del ciclo de vida de una cita: creada (debe
     /// aceptarla), recordatorio ~1 día antes, aviso de "por vencer" ~4h antes, y
     /// cancelación ~2h antes si sigue sin confirmar. Envía por in-app (tabla
-    /// Notifications) + correo; el push por Firebase queda listo pero comentado hasta
-    /// que existan las credenciales de servicio (ver FirebaseNotificationService).
+    /// Notifications, que también sale como push) + correo.
     /// </summary>
     public class AppointmentNotificationService
     {
         private readonly DataContext _context;
         private readonly IEmailSender _emailSender;
-        private readonly FirebaseNotificationService _firebaseNotificationService;
 
         public AppointmentNotificationService(
             DataContext context,
-            IEmailSender emailSender,
-            FirebaseNotificationService firebaseNotificationService)
+            IEmailSender emailSender)
         {
             _context = context;
             _emailSender = emailSender;
-            _firebaseNotificationService = firebaseNotificationService;
         }
 
         public Task NotifyAcceptRequestAsync(Appointment appointment, Customer customer, Workshop workshop) =>
@@ -45,7 +41,7 @@ namespace MiTaller.Services
             NotifyCustomerAsync(appointment, customer, workshop, "appt.canceled", "AppointmentCanceled",
                 appointment.BookedBy == Models.Domain.RecordOrigin.Self ? "appt.canceled.byShop" : "appt.canceled.byCustomer");
 
-        // In-app notice + email for the customer, in the customer's language. Push stays off until Firebase credentials exist.
+        // In-app notice (also pushed) + email for the customer, in the customer's language.
         private async Task NotifyCustomerAsync(Appointment appointment, Customer customer, Workshop workshop,
             string prefix, string eventName, string? contentKey = null)
         {

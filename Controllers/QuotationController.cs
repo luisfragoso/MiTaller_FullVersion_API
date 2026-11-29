@@ -36,12 +36,10 @@ namespace MiTaller.Controllers
         private string ReqLang => Lang.FromRequest(Request);
 
         private readonly DataContext _context;
-        private readonly FirebaseNotificationService _firebaseNotificationService;
 
-        public QuotationController(DataContext context, FirebaseNotificationService firebaseNotificationService)
+        public QuotationController(DataContext context)
         {
             _context = context;
-            _firebaseNotificationService = firebaseNotificationService;
         }
 
         // Who is calling, from the token: a customer, or a workshop (employees resolve to their workshop)
@@ -688,16 +686,6 @@ namespace MiTaller.Controllers
                     };
                     _context.WorkshopInbox.Add(workshopInbox);
                     await _context.SaveChangesAsync();
-
-                    // TODO: Activar cuando se implementen las notificaciones push Firebase
-                    // Enviar notificación push al taller
-                    //await _firebaseNotificationService.SendNotificationToWorkshopAsync(
-                    //    model.WorkshopId,
-                    //    workshopInbox.Title,
-                    //    workshopInbox.Details,
-                    //    workshopInbox.ParentModelType,
-                    //    new Dictionary<string, string> { { "quotationId", quotation.Id.ToString() } }
-                    //);
                 } else
                 {
                     // Customer Notifications
@@ -711,16 +699,6 @@ namespace MiTaller.Controllers
                     };
                     _context.Notifications.Add(notification);
                     await _context.SaveChangesAsync();
-
-                    // TODO: Activar cuando se implementen las notificaciones push Firebase
-                    // Enviar notificación push al cliente
-                    //await _firebaseNotificationService.SendNotificationToCustomerAsync(
-                    //    model.CustomerId,
-                    //    notification.Title,
-                    //    notification.Content,
-                    //    notification.Event,
-                    //    new Dictionary<string, string> { { "quotationId", quotation.Id.ToString() } }
-                    //);
                 }
 
                 return Ok("quotation-created");
@@ -780,16 +758,6 @@ namespace MiTaller.Controllers
                         };
                         _context.WorkshopInbox.Add(workshopInbox);
                         await _context.SaveChangesAsync();
-
-                        // TODO: Activar cuando se implementen las notificaciones push Firebase
-                        // Enviar notificación push al taller
-                        //await _firebaseNotificationService.SendNotificationToWorkshopAsync(
-                        //    model.WorkshopId,
-                        //    workshopInbox.Title,
-                        //    workshopInbox.Details,
-                        //    workshopInbox.ParentModelType,
-                        //    new Dictionary<string, string> { { "quotationId", quotation.Id.ToString() } }
-                        //);
                     } else if (quotation.Status == "Confirmed")
                     {
                         // WorkshopInbox
@@ -805,16 +773,6 @@ namespace MiTaller.Controllers
                         };
                         _context.WorkshopInbox.Add(workshopInbox);
                         await _context.SaveChangesAsync();
-
-                        // TODO: Activar cuando se implementen las notificaciones push Firebase
-                        // Enviar notificación push al taller
-                        //await _firebaseNotificationService.SendNotificationToWorkshopAsync(
-                        //    model.WorkshopId,
-                        //    workshopInbox.Title,
-                        //    workshopInbox.Details,
-                        //    workshopInbox.ParentModelType,
-                        //    new Dictionary<string, string> { { "quotationId", quotation.Id.ToString() } }
-                        //);
                     }
                 } else
                 {
@@ -830,16 +788,6 @@ namespace MiTaller.Controllers
                     };
                     _context.Notifications.Add(notification);
                     await _context.SaveChangesAsync();
-
-                    // TODO: Activar cuando se implementen las notificaciones push Firebase
-                    // Enviar notificación push al cliente
-                    //await _firebaseNotificationService.SendNotificationToCustomerAsync(
-                    //    model.CustomerId,
-                    //    notification.Title,
-                    //    notification.Content,
-                    //    notification.Event,
-                    //    new Dictionary<string, string> { { "quotationId", quotation.Id.ToString() } }
-                    //);
                 }
 
                 await _context.SaveChangesAsync();

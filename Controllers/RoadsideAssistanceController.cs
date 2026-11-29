@@ -31,12 +31,10 @@ namespace MiTaller.Controllers
     public class RoadsideAssistanceController : ControllerBase
     {
         private readonly DataContext _context;
-        private readonly FirebaseNotificationService _firebaseNotificationService;
 
-        public RoadsideAssistanceController(DataContext context, FirebaseNotificationService firebaseNotificationService)
+        public RoadsideAssistanceController(DataContext context)
         {
             _context = context;
-            _firebaseNotificationService = firebaseNotificationService;
         }
 
         [HttpGet("{workshopId}")]
@@ -170,16 +168,6 @@ namespace MiTaller.Controllers
 
                 _context.WorkshopInbox.Add(workshopInbox);
                 await _context.SaveChangesAsync();
-
-                // TODO: Activar cuando se implementen las notificaciones push Firebase
-                // Enviar notificación push al taller
-                //await _firebaseNotificationService.SendNotificationToWorkshopAsync(
-                //    model.WorkshopId,
-                //    workshopInbox.Title,
-                //    workshopInbox.Details,
-                //    workshopInbox.ParentModelType,
-                //    new Dictionary<string, string> { { "roadsideAssistanceId", roadsideAssistance.Id.ToString() } }
-                //);
 
                 return Ok("roadside-assistance-created");
             }

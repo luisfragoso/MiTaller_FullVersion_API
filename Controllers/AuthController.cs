@@ -16,6 +16,7 @@ using MiTaller.Models.Customer;
 using MiTaller.Models.Notification;
 using MiTaller.Models.Workshop;
 using MiTaller.Services;
+using MiTaller.Services.Push;
 using System.Security.Claims;
 
 using MiTaller.Services.Localization;
@@ -109,20 +110,8 @@ namespace MiTaller.Controllers
 
                 await _userManager.ResetAccessFailedCountAsync(user);
 
-                // Registrar el token del dispositivo si se proporciona
-                if (!string.IsNullOrEmpty(model.DeviceToken))
-                {
-                    var tokens = string.IsNullOrEmpty(user.DeviceTokens)
-                        ? new List<string>()
-                        : user.DeviceTokens.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList();
-
-                    // Agregar el token solo si no existe ya
-                    if (!tokens.Contains(model.DeviceToken))
-                    {
-                        tokens.Add(model.DeviceToken);
-                        user.DeviceTokens = string.Join(",", tokens);
-                    }
-                }
+                if (!string.IsNullOrWhiteSpace(model.DeviceToken))
+                    await ClaimDeviceTokenAsync(user, model.DeviceToken.Trim());
 
                 user.LastLoginAt = DateTime.Now;
                 // The apps send their active language; emails and push to this account follow it
@@ -686,6 +675,38 @@ namespace MiTaller.Controllers
 
 
             return Ok("email-sent");
+        }
+
+        /// <summary>Registers this phone for push on the signed-in account (apps call it after login and when FCM rotates the token).</summary>
+        [HttpPost("device-token")]
+        [Authorize]
+        public async Task<ActionResult> RegisterDeviceToken([FromBody] DeviceTokenDto model)
+        {
+            var token = model.DeviceToken?.Trim();
+            if (string.IsNullOrEmpty(token) || token.Length > 4096 || token.Contains(','))
+                return BadRequest("invalid-empty");
+
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var user = userId == null ? null : await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted) return Unauthorized("unauthorized-user");
+
+            await ClaimDeviceTokenAsync(user, token);
+            await _userManager.UpdateAsync(user);
+            return Ok("registered");
+        }
+
+        // A phone gets pushes only for the account last signed in on it: take the token off any other account first.
+        private async Task ClaimDeviceTokenAsync(BaseIdentityUser user, string token)
+        {
+            var others = await _userManager.Users
+                .Where(u => u.Id != user.Id && u.DeviceTokens.Contains(token))
+                .ToListAsync();
+            foreach (var other in others)
+            {
+                other.DeviceTokens = DeviceTokenList.Join(DeviceTokenList.Parse(other.DeviceTokens).Where(t => t != token));
+                await _userManager.UpdateAsync(other);
+            }
+            user.DeviceTokens = DeviceTokenList.Add(user.DeviceTokens, token);
         }
 
         [HttpPost("logout")]

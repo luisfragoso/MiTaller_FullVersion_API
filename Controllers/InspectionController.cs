@@ -40,14 +40,12 @@ namespace MiTaller.Controllers
         private readonly DataContext _context;
         private readonly UserManager<BaseIdentityUser> _userManager;
         private readonly IEmailSender _emailSender;
-        private readonly FirebaseNotificationService _firebaseNotificationService;
 
-        public InspectionController(DataContext context, UserManager<BaseIdentityUser> userManager, IEmailSender emailSender, FirebaseNotificationService firebaseNotificationService)
+        public InspectionController(DataContext context, UserManager<BaseIdentityUser> userManager, IEmailSender emailSender)
         {
             _context = context;
             _userManager = userManager;
             _emailSender = emailSender;
-            _firebaseNotificationService = firebaseNotificationService;
         }
 
         [HttpGet("{id}")]
