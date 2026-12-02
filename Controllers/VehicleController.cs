@@ -1,3 +1,4 @@
+using MiTaller.Services;
 using MiTaller.Models.Domain;
 using MiTaller.Attributes;
 using Microsoft.AspNetCore.Authorization;
@@ -313,7 +314,7 @@ namespace MiTaller.Controllers
                     using (var memoryStream = new MemoryStream())
                     {
                         await model.Image.CopyToAsync(memoryStream);
-                        vehicle.Image = memoryStream.ToArray();
+                        vehicle.Image = ImageResizer.Shrink(memoryStream.ToArray(), ImageResizer.VehicleMaxSide);
                     }
                 }
 
@@ -399,7 +400,7 @@ namespace MiTaller.Controllers
                 using (var memoryStream = new MemoryStream())
                 {
                     await file.CopyToAsync(memoryStream);
-                    vehicle.Image = memoryStream.ToArray();
+                    vehicle.Image = ImageResizer.Shrink(memoryStream.ToArray(), ImageResizer.VehicleMaxSide);
                 }
 
                 await _context.SaveChangesAsync();

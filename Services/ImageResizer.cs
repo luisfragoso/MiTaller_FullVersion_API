@@ -6,6 +6,16 @@ namespace MiTaller.Services
     {
         public const int FullMaxSide = 1280;
         public const int ThumbMaxSide = 256;
+        public const int ProfileMaxSide = 512;
+        public const int VehicleMaxSide = 1024;
+
+        /// <summary>Downsized JPEG, or the original bytes when they are not an image or would not get smaller.</summary>
+        public static byte[] Shrink(byte[] source, int maxSide)
+        {
+            byte[]? resized = null;
+            try { resized = ToJpeg(source, maxSide); } catch { }
+            return resized != null && resized.Length < source.Length ? resized : source;
+        }
 
         /// <summary>
         /// Re-encodes any image as JPEG with its longest side at most <paramref name="maxSide"/>,

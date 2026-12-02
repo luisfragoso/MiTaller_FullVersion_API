@@ -1,4 +1,5 @@
-﻿using MiTaller.Models.Domain;
+﻿using MiTaller.Services;
+using MiTaller.Models.Domain;
 using MiTaller.Attributes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -125,7 +126,7 @@ namespace MiTaller.Controllers
                 using (var memoryStream = new MemoryStream())
                 {
                     await file.CopyToAsync(memoryStream);
-                    customer.ProfileImage = memoryStream.ToArray();
+                    customer.ProfileImage = ImageResizer.Shrink(memoryStream.ToArray(), ImageResizer.ProfileMaxSide);
                 }
 
                 await _context.SaveChangesAsync();

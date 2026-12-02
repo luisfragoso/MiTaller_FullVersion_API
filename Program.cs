@@ -169,6 +169,7 @@ try
 
     // Erases personal data of customers deleted more than CustomerErasure:RetentionDays ago
     builder.Services.AddHostedService<CustomerErasureService>();
+    builder.Services.AddHostedService<ImageBackfillService>();
 
     builder.Services.AddAuthentication(options =>
     {

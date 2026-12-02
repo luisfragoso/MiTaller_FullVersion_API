@@ -367,7 +367,7 @@ namespace MiTaller.Controllers
                         using (var memoryStream = new MemoryStream())
                         {
                             await model.Vehicle.Image.CopyToAsync(memoryStream);
-                            vehicle.Image = memoryStream.ToArray();
+                            vehicle.Image = ImageResizer.Shrink(memoryStream.ToArray(), ImageResizer.VehicleMaxSide);
                         }
                     }
 
@@ -410,7 +410,7 @@ namespace MiTaller.Controllers
                         using (var memoryStream = new MemoryStream())
                         {
                             await model.Vehicle.Image.CopyToAsync(memoryStream);
-                            vehicle.Image = memoryStream.ToArray();
+                            vehicle.Image = ImageResizer.Shrink(memoryStream.ToArray(), ImageResizer.VehicleMaxSide);
                         }
                     }
 
