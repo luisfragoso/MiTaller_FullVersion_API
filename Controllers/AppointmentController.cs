@@ -298,10 +298,13 @@ namespace MiTaller.Controllers
                     _context.WorkshopInbox.Add(workshopInbox);
                     await _context.SaveChangesAsync();
                 }
-                else if (appointment.Status == "Pendiente")
+                else
                 {
-                    // El taller agendó la cita a nombre del cliente - debe aceptarla.
-                    await _appointmentNotificationService.NotifyAcceptRequestAsync(appointment, customer, workshop);
+                    // Pending: the customer has to accept it. Confirmed (counter booking): just informed.
+                    if (appointment.Status == "Pendiente")
+                        await _appointmentNotificationService.NotifyAcceptRequestAsync(appointment, customer, workshop);
+                    else
+                        await _appointmentNotificationService.NotifyRegisteredAsync(appointment, customer, workshop);
                     await _context.SaveChangesAsync();
                 }
 

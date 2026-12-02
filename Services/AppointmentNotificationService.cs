@@ -31,6 +31,10 @@ namespace MiTaller.Services
         public Task NotifyAcceptRequestAsync(Appointment appointment, Customer customer, Workshop workshop) =>
             NotifyCustomerAsync(appointment, customer, workshop, "appt.created", "AppointmentCreated");
 
+        // Counter booking (less than 3 h ahead): already confirmed, the customer only gets informed
+        public Task NotifyRegisteredAsync(Appointment appointment, Customer customer, Workshop workshop) =>
+            NotifyCustomerAsync(appointment, customer, workshop, "appt.registered", "AppointmentConfirmed");
+
         public Task NotifyReminderAsync(Appointment appointment, Customer customer, Workshop workshop) =>
             NotifyCustomerAsync(appointment, customer, workshop, "appt.reminder", "AppointmentReminder");
 
