@@ -167,6 +167,9 @@ try
     builder.Services.AddScoped<AppointmentNotificationService>();
     builder.Services.AddHostedService<AppointmentSchedulerService>();
 
+    // Erases personal data of customers deleted more than CustomerErasure:RetentionDays ago
+    builder.Services.AddHostedService<CustomerErasureService>();
+
     builder.Services.AddAuthentication(options =>
     {
         options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
