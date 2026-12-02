@@ -336,7 +336,7 @@ namespace MiTaller.Controllers
                 if (!workshopExists) return NotFound("not-found");
                 if (!vehicleExists) return NotFound("not-found");
 
-                // Actualizar los datos de la cita
+                var rescheduled = appointment.Date != model.Date && appointment.Status is "Pendiente" or "Confirmada";
                 appointment.CustomerId = model.CustomerId;
                 appointment.WorkshopId = model.WorkshopId;
                 appointment.VehicleId = model.VehicleId;
@@ -345,8 +345,11 @@ namespace MiTaller.Controllers
                 appointment.AppointmentType = model.AppointmentType;
                 appointment.NotificationType = model.NotificationType;
                 appointment.Description = model.Description;
-                //appointment.Status = model.Status;
 
+                if (rescheduled)
+                {
+                    await _appointmentNotificationService.NotifyRescheduledAsync(appointment, byCustomer: caller.CustomerId != null);
+                }
                 await _context.SaveChangesAsync();
 
                 return Ok("appointment-updated");

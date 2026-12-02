@@ -58,6 +58,11 @@ namespace MiTaller.Services.Localization
             ["appt.canceled.heading"] = ("Cita cancelada", "Appointment canceled"),
             ["appt.canceled.sub"] = ("No fue confirmada a tiempo. Puedes agendar una nueva cuando gustes.", "It wasn't confirmed in time. You can book a new one whenever you like."),
             ["appt.shopConfirmed"] = ("{0} confirmó tu cita del {1} a las {2}", "{0} confirmed your appointment on {1} at {2}"),
+            ["appt.rescheduled.title"] = ("{0} cambió tu cita al {1} a las {2}", "{0} moved your appointment to {1} at {2}"),
+            ["appt.rescheduled.content"] = ("Revisa la nueva fecha y hora en la app.", "Check the new date and time in the app."),
+            ["appt.rescheduled.subject"] = ("Tu cita cambió de fecha", "Your appointment was rescheduled"),
+            ["appt.rescheduled.heading"] = ("Cita reprogramada", "Appointment rescheduled"),
+            ["appt.rescheduled.sub"] = ("Si la nueva fecha no te queda, avísale al taller o cancela la cita desde la app.", "If the new time doesn't work for you, let the shop know or cancel it in the app."),
             ["appt.shopCanceled"] = ("{0} canceló tu cita del {1} a las {2}", "{0} canceled your appointment on {1} at {2}"),
 
             // Appointments (workshop inbox)
@@ -69,6 +74,7 @@ namespace MiTaller.Services.Localization
             ["appt.autoCanceled.bySelf"] = ("Se canceló automáticamente porque no la confirmaste a tiempo.", "It was canceled automatically because you didn't confirm it in time."),
             ["appt.autoCanceled.byCustomer"] = ("Se canceló automáticamente porque el cliente no la confirmó a tiempo.", "It was canceled automatically because the customer didn't confirm it in time."),
             ["appt.customerConfirmed"] = ("{0} confirmó su cita del {1} a las {2}", "{0} confirmed their appointment on {1} at {2}"),
+            ["appt.customerRescheduled"] = ("{0} cambió su cita al {1} a las {2}", "{0} moved their appointment to {1} at {2}"),
             ["appt.customerCanceled"] = ("{0} canceló su cita del {1} a las {2}", "{0} canceled their appointment on {1} at {2}"),
 
             // Quotes

@@ -79,6 +79,23 @@ namespace MiTaller.Services
                 T.Get(lang, appointment.BookedBy == Models.Domain.RecordOrigin.Self ? "appt.autoCanceled.bySelf" : "appt.autoCanceled.byCustomer"));
         }
 
+        // Event reuses AppointmentCreated so the published customer app already shows it as an appointment.
+        public async Task NotifyRescheduledAsync(Appointment appointment, bool byCustomer)
+        {
+            var customer = await _context.Customers.FindAsync(appointment.CustomerId);
+            var workshop = await _context.Workshops.FindAsync(appointment.WorkshopId);
+            if (customer == null || workshop == null) return;
+
+            if (byCustomer)
+            {
+                var shopLang = Lang.Of(workshop);
+                AddWorkshopInbox(appointment, T.Get(shopLang, "appt.customerRescheduled",
+                    customer.FullName, appointment.Date.ShortDate(shopLang), appointment.Date.ShortTime(shopLang)), appointment.Title);
+                return;
+            }
+            await NotifyCustomerAsync(appointment, customer, workshop, "appt.rescheduled", "AppointmentCreated");
+        }
+
         public async Task NotifyStatusChangeAsync(Appointment appointment, bool byCustomer)
         {
             var customer = await _context.Customers.FindAsync(appointment.CustomerId);
