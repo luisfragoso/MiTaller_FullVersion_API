@@ -95,6 +95,7 @@ namespace MiTaller.Services
                 CurrentPeriodEnd = subscription.CurrentPeriodEnd,
                 GraceEndsAt = subscription.GraceEndsAt,
                 AutoRenew = subscription.PaymentMethod == PaymentMethod.AutoCard && subscription.MpPreapprovalId != null,
+                AutoPending = subscription.MpPendingPreapprovalId != null,
                 MonthlyPrice = settings.MonthlyPrice,
                 MonthlyTotal = WithIva(settings.MonthlyPrice, settings.IvaRate),
                 AnnualPrice = annualPrice,
@@ -389,7 +390,70 @@ namespace MiTaller.Services
 
             var created = await mp.CreatePreapprovalAsync(reference, T.Get(Lang.Of(workshop), "sub.reason.monthly"),
                 quote.Total, payerEmail, startDate, $"{mp.ReturnUrl}?auto=1");
-            return created == null ? (null, "payment-provider-error") : (created.Value.InitPoint, null);
+            if (created == null) return (null, "payment-provider-error");
+            subscription.MpPendingPreapprovalId = created.Value.Id;
+            subscription.MpPendingSince = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+            return (created.Value.InitPoint, null);
+        }
+
+        /// <summary>Owner back from MP: checks the given preapproval, or the pending one when MP's return lost the id.</summary>
+        public async Task SyncAutoAsync(Guid workshopId, string? preapprovalId, MercadoPagoClient mp)
+        {
+            if (!mp.IsConfigured) return;
+            var id = string.IsNullOrWhiteSpace(preapprovalId) ? (await GetOrCreateAsync(workshopId)).MpPendingPreapprovalId : preapprovalId;
+            if (id == null) return;
+            var preapproval = await mp.GetPreapprovalAsync(id);
+            if (preapproval != null) await ApplyPreapprovalAsync(preapproval, mp, workshopId);
+        }
+
+        /// <summary>
+        /// Safety net for lost webhooks: settles pending authorizations and looks for charges of plans whose
+        /// paid period already ended. Pending ones nobody finished are dropped after 2 days.
+        /// </summary>
+        public async Task<int> ReconcileAutoChargesAsync(MercadoPagoClient mp)
+        {
+            if (!mp.IsConfigured) return 0;
+            var changed = 0;
+            var pending = await _context.WorkshopSubscriptions.Where(s => s.MpPendingPreapprovalId != null).ToListAsync();
+            foreach (var s in pending)
+            {
+                var preapproval = await mp.GetPreapprovalAsync(s.MpPendingPreapprovalId!);
+                if (preapproval == null) continue;
+                if (preapproval.Status == "pending")
+                {
+                    if (s.MpPendingSince > DateTime.UtcNow.AddDays(-2)) continue;
+                    s.MpPendingPreapprovalId = null;
+                    s.MpPendingSince = null;
+                    await _context.SaveChangesAsync();
+                    continue;
+                }
+                await ApplyPreapprovalAsync(preapproval, mp, s.WorkshopId);
+                changed++;
+            }
+
+            var now = DateTime.Now;
+            var overdue = await _context.WorkshopSubscriptions
+                .Where(s => s.MpPreapprovalId != null && (s.CurrentPeriodEnd == null || s.CurrentPeriodEnd < now))
+                .Select(s => s.MpPreapprovalId!).ToListAsync();
+            foreach (var preapprovalId in overdue)
+            {
+                var charges = await mp.SearchAuthorizedPaymentsAsync(preapprovalId);
+                foreach (var charge in charges ?? new())
+                {
+                    if (charge.PaymentId == null
+                        || await _context.SubscriptionPayments.AnyAsync(p => p.MpPaymentId == charge.PaymentId)) continue;
+                    try
+                    {
+                        if (await ApplyAuthorizedPaymentAsync(charge, mp) != null) changed++;
+                    }
+                    catch (HttpRequestException ex)
+                    {
+                        _logger.LogWarning(ex, "Could not settle charge {Charge} of preapproval {Preapproval}", charge.Id, preapprovalId);
+                    }
+                }
+            }
+            return changed;
         }
 
         /// <summary>
@@ -418,6 +482,12 @@ namespace MiTaller.Services
                 subscription.UpdatedAt = DateTime.UtcNow;
                 await _context.SaveChangesAsync();
                 await NotifyAsync(subscription.WorkshopId, "sub.autoCanceled", Array.Empty<object?>(), Array.Empty<object?>());
+            }
+            if (subscription.MpPendingPreapprovalId == preapproval.Id && preapproval.Status != "pending")
+            {
+                subscription.MpPendingPreapprovalId = null;
+                subscription.MpPendingSince = null;
+                await _context.SaveChangesAsync();
             }
             return subscription;
         }

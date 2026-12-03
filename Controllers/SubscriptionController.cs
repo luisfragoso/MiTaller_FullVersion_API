@@ -71,18 +71,14 @@ namespace MiTaller.Controllers
             return error != null ? BadRequest(error) : Ok(new CheckoutResponseDto { CheckoutUrl = url! });
         }
 
-        /// <summary>Back from MP's page (?preapproval_id=...): records the authorization even if the webhook is late.</summary>
+        /// <summary>Back from MP's page: records the authorization even if the webhook is late (no id = the pending one).</summary>
         [HttpPost("workshop/{workshopId}/auto/sync")]
         [OwnWorkshop]
         public async Task<ActionResult<SubscriptionStatusDto>> SyncAuto(
-            Guid workshopId, [FromQuery] string preapprovalId, [FromServices] MercadoPagoClient mp)
+            Guid workshopId, [FromQuery] string? preapprovalId, [FromServices] MercadoPagoClient mp)
         {
             if (!CallerIsOwner) return Forbid();
-            if (!string.IsNullOrWhiteSpace(preapprovalId) && mp.IsConfigured)
-            {
-                var preapproval = await mp.GetPreapprovalAsync(preapprovalId);
-                if (preapproval != null) await _subscriptions.ApplyPreapprovalAsync(preapproval, mp, workshopId);
-            }
+            await _subscriptions.SyncAutoAsync(workshopId, preapprovalId, mp);
             return Ok(await _subscriptions.GetStatusAsync(workshopId));
         }
 

@@ -45,6 +45,10 @@ namespace MiTaller.Models.Subscription
         public DateTime? GraceEndsAt { get; set; }
         [MaxLength(100)]
         public string? MpPreapprovalId { get; set; }
+        // Created at MP but not yet authorized; checked on the owner's next visit and by the 6-hourly job.
+        [MaxLength(100)]
+        public string? MpPendingPreapprovalId { get; set; }
+        public DateTime? MpPendingSince { get; set; }
         public int? DiscountCodeId { get; set; }
         public DiscountCode? DiscountCode { get; set; }
         // Charges the code still discounts; null = every charge.

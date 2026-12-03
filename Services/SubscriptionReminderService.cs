@@ -1,6 +1,6 @@
 namespace MiTaller.Services
 {
-    /// <summary>Renewal reminders for manually paid plans and the "your plan ended" notice (see SubscriptionService).</summary>
+    /// <summary>Every 6 h: settles automatic charges whose MP webhook was lost, then sends renewal and "plan ended" notices.</summary>
     public class SubscriptionReminderService : BackgroundService
     {
         private readonly IServiceScopeFactory _scopeFactory;
@@ -22,7 +22,10 @@ namespace MiTaller.Services
                 try
                 {
                     using var scope = _scopeFactory.CreateScope();
-                    var sent = await scope.ServiceProvider.GetRequiredService<SubscriptionService>().SendRenewalNoticesAsync();
+                    var subscriptions = scope.ServiceProvider.GetRequiredService<SubscriptionService>();
+                    var settled = await subscriptions.ReconcileAutoChargesAsync(scope.ServiceProvider.GetRequiredService<MercadoPagoClient>());
+                    if (settled > 0) _logger.LogInformation("Reconciled {Count} automatic charge update(s) with Mercado Pago", settled);
+                    var sent = await subscriptions.SendRenewalNoticesAsync();
                     if (sent > 0) _logger.LogInformation("Sent {Count} subscription renewal notice(s)", sent);
                 }
                 catch (Exception ex)

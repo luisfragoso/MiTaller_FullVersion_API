@@ -224,8 +224,22 @@ namespace MiTaller.Services
         public async Task<MpAuthorizedPayment?> GetAuthorizedPaymentAsync(string id)
         {
             using var doc = await SendJsonAsync(HttpMethod.Get, $"authorized_payments/{Uri.EscapeDataString(id)}", null, $"get authorized payment {id}");
+            return doc == null ? null : ReadAuthorizedPayment(doc.RootElement, id);
+        }
+
+        /// <summary>Latest charges of a preapproval, for when a webhook was lost. Null when MP can't be reached.</summary>
+        public async Task<List<MpAuthorizedPayment>?> SearchAuthorizedPaymentsAsync(string preapprovalId)
+        {
+            using var doc = await SendJsonAsync(HttpMethod.Get,
+                $"authorized_payments/search?preapproval_id={Uri.EscapeDataString(preapprovalId)}&limit=20", null,
+                $"search authorized payments {preapprovalId}");
             if (doc == null) return null;
-            var root = doc.RootElement;
+            if (!doc.RootElement.TryGetProperty("results", out var results) || results.ValueKind != JsonValueKind.Array) return new();
+            return results.EnumerateArray().Select(r => ReadAuthorizedPayment(r, "")).ToList();
+        }
+
+        private static MpAuthorizedPayment ReadAuthorizedPayment(JsonElement root, string id)
+        {
             string? paymentId = null, paymentStatus = null;
             if (root.TryGetProperty("payment", out var p) && p.ValueKind == JsonValueKind.Object)
             {

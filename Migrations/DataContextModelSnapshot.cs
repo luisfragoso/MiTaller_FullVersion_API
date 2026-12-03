@@ -3259,6 +3259,13 @@ namespace MiTaller.Migrations
                     b.Property<DateTime?>("GraceEndsAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("MpPendingPreapprovalId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("MpPendingSince")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("MpPreapprovalId")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
