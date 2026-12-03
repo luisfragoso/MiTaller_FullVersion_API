@@ -26,6 +26,13 @@ namespace MiTaller.Services
         string? PaymentId,
         string? PaymentMethodType);
 
+    public record MpPreapproval(string Id, string Status, string? ExternalReference, decimal Amount);
+
+    public record MpAuthorizedPayment(
+        string Id, string? PreapprovalId, string Status, decimal Amount, string? PaymentId, string? PaymentStatus);
+
+    public record MpPayment(string Id, string Status);
+
     /// <summary>Checkout Pro through the Orders API: card data stays on Mercado Pago's pages.</summary>
     public class MercadoPagoClient
     {
@@ -115,9 +122,6 @@ namespace MiTaller.Services
             }
             using var doc = JsonDocument.Parse(text);
             var root = doc.RootElement;
-            string? Str(JsonElement e, string name) =>
-                e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
-
             string? paymentId = null, methodType = null;
             if (root.TryGetProperty("transactions", out var tx) && tx.TryGetProperty("payments", out var payments)
                 && payments.ValueKind == JsonValueKind.Array && payments.GetArrayLength() > 0)
@@ -129,6 +133,114 @@ namespace MiTaller.Services
             decimal.TryParse(Str(root, "total_paid_amount"), NumberStyles.Number, CultureInfo.InvariantCulture, out var paid);
             return new MpOrder(Str(root, "id") ?? orderId, Str(root, "status") ?? "", Str(root, "status_detail"),
                 Str(root, "external_reference"), paid, paymentId, methodType);
+        }
+
+        private static string? Str(JsonElement e, string name) =>
+            e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+
+        // MP sends ids as numbers in some resources and as strings in others.
+        private static string? Id(JsonElement e, string name) =>
+            !e.TryGetProperty(name, out var v) ? null
+            : v.ValueKind == JsonValueKind.Number ? v.GetRawText()
+            : v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+
+        private static decimal Dec(JsonElement e, string name) =>
+            e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDecimal() : 0m;
+
+        private async Task<JsonDocument?> SendJsonAsync(HttpMethod method, string path, object? body, string what)
+        {
+            using var request = Request(method, path);
+            if (body != null)
+            {
+                if (method == HttpMethod.Post) request.Headers.Add("X-Idempotency-Key", Guid.NewGuid().ToString());
+                request.Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
+            }
+            using var response = await _http.SendAsync(request);
+            var text = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("Mercado Pago {What} failed {Status}: {Body}", what, (int)response.StatusCode, text);
+                return null;
+            }
+            return JsonDocument.Parse(text);
+        }
+
+        /// <summary>
+        /// Monthly automatic charge: the owner enters the card on MP's page (init_point). The first charge happens on
+        /// startDate (end of trial or paid period); null charges right after authorizing.
+        /// </summary>
+        public async Task<(string Id, string InitPoint)?> CreatePreapprovalAsync(
+            string externalReference, string reason, decimal amount, string payerEmail, DateTimeOffset? startDate, string backUrl)
+        {
+            var recurring = new Dictionary<string, object>
+            {
+                ["frequency"] = 1,
+                ["frequency_type"] = "months",
+                ["transaction_amount"] = Math.Round(amount, 2),
+                ["currency_id"] = "MXN",
+            };
+            if (startDate != null) recurring["start_date"] = startDate.Value.ToString("yyyy-MM-dd'T'HH:mm:ss.fffzzz", CultureInfo.InvariantCulture);
+            var body = new Dictionary<string, object?>
+            {
+                ["reason"] = reason,
+                ["external_reference"] = externalReference,
+                ["payer_email"] = payerEmail,
+                ["auto_recurring"] = recurring,
+                ["back_url"] = backUrl,
+                ["status"] = "pending",
+            };
+            using var doc = await SendJsonAsync(HttpMethod.Post, "preapproval", body, "create preapproval");
+            if (doc == null) return null;
+            var id = Str(doc.RootElement, "id");
+            var url = Str(doc.RootElement, "init_point");
+            return id == null || url == null ? null : (id, url);
+        }
+
+        public async Task<MpPreapproval?> GetPreapprovalAsync(string id)
+        {
+            using var doc = await SendJsonAsync(HttpMethod.Get, $"preapproval/{Uri.EscapeDataString(id)}", null, $"get preapproval {id}");
+            if (doc == null) return null;
+            var root = doc.RootElement;
+            var amount = root.TryGetProperty("auto_recurring", out var ar) ? Dec(ar, "transaction_amount") : 0m;
+            return new MpPreapproval(Str(root, "id") ?? id, Str(root, "status") ?? "", Str(root, "external_reference"), amount);
+        }
+
+        public async Task<bool> CancelPreapprovalAsync(string id)
+        {
+            using var doc = await SendJsonAsync(HttpMethod.Put, $"preapproval/{Uri.EscapeDataString(id)}",
+                new { status = "cancelled" }, $"cancel preapproval {id}");
+            return doc != null;
+        }
+
+        public async Task<bool> UpdatePreapprovalAmountAsync(string id, decimal amount)
+        {
+            using var doc = await SendJsonAsync(HttpMethod.Put, $"preapproval/{Uri.EscapeDataString(id)}",
+                new { auto_recurring = new { transaction_amount = Math.Round(amount, 2), currency_id = "MXN" } },
+                $"update preapproval amount {id}");
+            return doc != null;
+        }
+
+        /// <summary>One monthly charge of a preapproval (topic subscription_authorized_payment).</summary>
+        public async Task<MpAuthorizedPayment?> GetAuthorizedPaymentAsync(string id)
+        {
+            using var doc = await SendJsonAsync(HttpMethod.Get, $"authorized_payments/{Uri.EscapeDataString(id)}", null, $"get authorized payment {id}");
+            if (doc == null) return null;
+            var root = doc.RootElement;
+            string? paymentId = null, paymentStatus = null;
+            if (root.TryGetProperty("payment", out var p) && p.ValueKind == JsonValueKind.Object)
+            {
+                paymentId = Id(p, "id");
+                paymentStatus = Str(p, "status");
+            }
+            return new MpAuthorizedPayment(Id(root, "id") ?? id, Str(root, "preapproval_id"), Str(root, "status") ?? "",
+                Dec(root, "transaction_amount"), paymentId, paymentStatus);
+        }
+
+        /// <summary>Used for refunds and chargebacks (topic payment).</summary>
+        public async Task<MpPayment?> GetPaymentAsync(string id)
+        {
+            using var doc = await SendJsonAsync(HttpMethod.Get, $"v1/payments/{Uri.EscapeDataString(id)}", null, $"get payment {id}");
+            return doc == null ? null : new MpPayment(Id(doc.RootElement, "id") ?? id, Str(doc.RootElement, "status") ?? "");
         }
 
         /// <summary>

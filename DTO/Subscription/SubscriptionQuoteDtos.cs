@@ -8,6 +8,8 @@ namespace MiTaller.DTO.Subscription
         public string? Code { get; set; }
         // Channel the workshop picked for the code; required when Code is sent.
         public int? DiscountSourceId { get; set; }
+        // Automatic charge only: email of the owner's Mercado Pago account (defaults to the workshop email).
+        public string? PayerEmail { get; set; }
     }
 
     public class CheckoutResponseDto

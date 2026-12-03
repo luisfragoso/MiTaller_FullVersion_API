@@ -60,6 +60,41 @@ namespace MiTaller.Controllers
             return error != null ? BadRequest(error) : Ok(new CheckoutResponseDto { CheckoutUrl = url!, PaymentId = paymentId!.Value });
         }
 
+        /// <summary>Monthly automatic card charge: returns MP's page where the owner authorizes the card.</summary>
+        [HttpPost("workshop/{workshopId}/auto")]
+        [OwnWorkshop]
+        public async Task<ActionResult<CheckoutResponseDto>> StartAuto(
+            Guid workshopId, [FromBody] SubscriptionQuoteRequestDto model, [FromServices] MercadoPagoClient mp)
+        {
+            if (!CallerIsOwner) return Forbid();
+            var (url, error) = await _subscriptions.CreateAutoCheckoutAsync(workshopId, model, mp);
+            return error != null ? BadRequest(error) : Ok(new CheckoutResponseDto { CheckoutUrl = url! });
+        }
+
+        /// <summary>Back from MP's page (?preapproval_id=...): records the authorization even if the webhook is late.</summary>
+        [HttpPost("workshop/{workshopId}/auto/sync")]
+        [OwnWorkshop]
+        public async Task<ActionResult<SubscriptionStatusDto>> SyncAuto(
+            Guid workshopId, [FromQuery] string preapprovalId, [FromServices] MercadoPagoClient mp)
+        {
+            if (!CallerIsOwner) return Forbid();
+            if (!string.IsNullOrWhiteSpace(preapprovalId) && mp.IsConfigured)
+            {
+                var preapproval = await mp.GetPreapprovalAsync(preapprovalId);
+                if (preapproval != null) await _subscriptions.ApplyPreapprovalAsync(preapproval, mp, workshopId);
+            }
+            return Ok(await _subscriptions.GetStatusAsync(workshopId));
+        }
+
+        [HttpPost("workshop/{workshopId}/auto/cancel")]
+        [OwnWorkshop]
+        public async Task<ActionResult<SubscriptionStatusDto>> CancelAuto(Guid workshopId, [FromServices] MercadoPagoClient mp)
+        {
+            if (!CallerIsOwner) return Forbid();
+            var error = await _subscriptions.CancelAutoAsync(workshopId, mp);
+            return error != null ? BadRequest(error) : Ok(await _subscriptions.GetStatusAsync(workshopId));
+        }
+
         /// <summary>
         /// Called when the owner comes back from Mercado Pago: asks MP for the order so the plan
         /// activates even if the webhook hasn't arrived yet.

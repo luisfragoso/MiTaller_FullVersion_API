@@ -3253,6 +3253,9 @@ namespace MiTaller.Migrations
                     b.Property<int?>("DiscountCodeId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("ExpiredNoticeFor")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime?>("GraceEndsAt")
                         .HasColumnType("datetime2");
 
@@ -3262,6 +3265,9 @@ namespace MiTaller.Migrations
 
                     b.Property<int>("PaymentMethod")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("RenewalReminderFor")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");

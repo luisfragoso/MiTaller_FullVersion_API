@@ -49,6 +49,9 @@ namespace MiTaller.Models.Subscription
         public DiscountCode? DiscountCode { get; set; }
         // Charges the code still discounts; null = every charge.
         public int? DiscountChargesRemaining { get; set; }
+        // Period end each notice was sent for, so a notice goes out once per period.
+        public DateTime? RenewalReminderFor { get; set; }
+        public DateTime? ExpiredNoticeFor { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }
     }

@@ -1,5 +1,10 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using MiTaller.Data;
+using MiTaller.Models.Auth;
+using MiTaller.Models.Notification;
+using MiTaller.Services.Localization;
 using MiTaller.DTO.Subscription;
 using MiTaller.Models.Subscription;
 
@@ -18,10 +23,14 @@ namespace MiTaller.Services
         public const string VehicleLimitError = "plan-limit-vehicles";
 
         private readonly DataContext _context;
+        private readonly IEmailSender _emailSender;
+        private readonly ILogger<SubscriptionService> _logger;
 
-        public SubscriptionService(DataContext context)
+        public SubscriptionService(DataContext context, IEmailSender emailSender, ILogger<SubscriptionService> logger)
         {
             _context = context;
+            _emailSender = emailSender;
+            _logger = logger;
         }
 
         public Task<SubscriptionSettings> GetSettingsAsync() => _context.SubscriptionSettings.SingleAsync(s => s.Id == 1);
@@ -85,6 +94,7 @@ namespace MiTaller.Services
                 BillingPeriod = subscription.BillingPeriod?.ToString(),
                 CurrentPeriodEnd = subscription.CurrentPeriodEnd,
                 GraceEndsAt = subscription.GraceEndsAt,
+                AutoRenew = subscription.PaymentMethod == PaymentMethod.AutoCard && subscription.MpPreapprovalId != null,
                 MonthlyPrice = settings.MonthlyPrice,
                 MonthlyTotal = WithIva(settings.MonthlyPrice, settings.IvaRate),
                 AnnualPrice = annualPrice,
@@ -243,39 +253,8 @@ namespace MiTaller.Services
             {
                 if (order.TotalPaidAmount > 0 && order.TotalPaidAmount < payment.Total)
                     return payment; // partial amounts never activate a plan
-                var settings = await GetSettingsAsync();
-                var subscription = await GetOrCreateAsync(payment.WorkshopId);
-                var now = DateTime.Now;
-                var start = new[] { now, subscription.TrialEndsAt, subscription.CurrentPeriodEnd ?? now }.Max();
-                var end = payment.BillingPeriod == BillingPeriod.Annual ? start.AddYears(1) : start.AddMonths(1);
-
-                payment.Status = PaymentStatus.Approved;
                 payment.MpPaymentId = order.PaymentId ?? payment.MpPaymentId;
-                payment.PeriodStart = start;
-                payment.PeriodEnd = end;
-
-                subscription.Status = SubscriptionStatus.Active;
-                subscription.BillingPeriod = payment.BillingPeriod;
-                subscription.PaymentMethod = PaymentMethod.Manual;
-                subscription.CurrentPeriodEnd = end;
-                subscription.GraceEndsAt = end.AddDays(settings.GraceDays);
-                subscription.UpdatedAt = DateTime.UtcNow;
-
-                if (payment.DiscountCodeId is int codeId && payment.DiscountSourceId is int sourceId
-                    && !await _context.DiscountRedemptions.AnyAsync(r => r.DiscountCodeId == codeId && r.WorkshopId == payment.WorkshopId))
-                {
-                    var code = await _context.DiscountCodes.SingleAsync(c => c.Id == codeId);
-                    code.UsedCount++;
-                    _context.DiscountRedemptions.Add(new DiscountRedemption
-                    {
-                        DiscountCodeId = codeId,
-                        WorkshopId = payment.WorkshopId,
-                        DiscountSourceId = sourceId,
-                    });
-                    subscription.DiscountCodeId = codeId;
-                    subscription.DiscountChargesRemaining = code.Charges == null ? null : Math.Max(0, code.Charges.Value - 1);
-                }
-                await _context.SaveChangesAsync();
+                await ApproveAsync(payment, PaymentMethod.Manual);
             }
             else if (order.Status is "failed" or "canceled" && payment.Status == PaymentStatus.Pending)
             {
@@ -284,9 +263,7 @@ namespace MiTaller.Services
             }
             else if (order.Status == "refunded" && payment.Status == PaymentStatus.Approved)
             {
-                // Coverage is not taken back automatically; the admin decides from Portal Admin.
-                payment.Status = PaymentStatus.Refunded;
-                await _context.SaveChangesAsync();
+                await RefundAsync(payment);
             }
             return payment;
         }
@@ -300,6 +277,312 @@ namespace MiTaller.Services
                 || !int.TryParse(reference[PaymentReferencePrefix.Length..], out var id)) return null;
             // Only a payment whose order id was never stored (create call timed out) is matched by reference.
             return await _context.SubscriptionPayments.FirstOrDefaultAsync(p => p.Id == id && p.MpOrderId == null);
+        }
+
+        /// <summary>
+        /// Marks the payment approved and extends coverage from where it ends today (trial or paid period).
+        /// Redeems the payment's code the first time. Returns true when the code was redeemed now.
+        /// </summary>
+        private async Task<bool> ApproveAsync(SubscriptionPayment payment, PaymentMethod method)
+        {
+            var settings = await GetSettingsAsync();
+            var subscription = await GetOrCreateAsync(payment.WorkshopId);
+            var now = DateTime.Now;
+            var start = new[] { now, subscription.TrialEndsAt, subscription.CurrentPeriodEnd ?? now }.Max();
+            var end = payment.BillingPeriod == BillingPeriod.Annual ? start.AddYears(1) : start.AddMonths(1);
+
+            payment.Status = PaymentStatus.Approved;
+            payment.PeriodStart = start;
+            payment.PeriodEnd = end;
+
+            subscription.Status = SubscriptionStatus.Active;
+            subscription.BillingPeriod = payment.BillingPeriod;
+            // A one-off payment while the card charge is on doesn't turn the automatic charge off.
+            if (method == PaymentMethod.AutoCard || subscription.MpPreapprovalId == null) subscription.PaymentMethod = method;
+            subscription.CurrentPeriodEnd = end;
+            subscription.GraceEndsAt = end.AddDays(settings.GraceDays);
+            subscription.UpdatedAt = DateTime.UtcNow;
+
+            var redeemed = false;
+            if (payment.DiscountCodeId is int codeId && payment.DiscountSourceId is int sourceId
+                && !await _context.DiscountRedemptions.AnyAsync(r => r.DiscountCodeId == codeId && r.WorkshopId == payment.WorkshopId))
+            {
+                var code = await _context.DiscountCodes.SingleAsync(c => c.Id == codeId);
+                code.UsedCount++;
+                _context.DiscountRedemptions.Add(new DiscountRedemption
+                {
+                    DiscountCodeId = codeId,
+                    WorkshopId = payment.WorkshopId,
+                    DiscountSourceId = sourceId,
+                });
+                subscription.DiscountCodeId = codeId;
+                subscription.DiscountChargesRemaining = code.Charges == null ? null : Math.Max(0, code.Charges.Value - 1);
+                redeemed = true;
+            }
+            await _context.SaveChangesAsync();
+            await NotifyAsync(payment.WorkshopId, "sub.paid", new object?[] { MoneyText(payment.Total) },
+                new object?[] { end.LongDate(await LanguageAsync(payment.WorkshopId)) });
+            return redeemed;
+        }
+
+        /// <summary>Refund or chargeback: the period this payment paid for is taken off the coverage.</summary>
+        private async Task RefundAsync(SubscriptionPayment payment)
+        {
+            var settings = await GetSettingsAsync();
+            var subscription = await GetOrCreateAsync(payment.WorkshopId);
+            payment.Status = PaymentStatus.Refunded;
+            if (payment.PeriodStart is DateTime from && payment.PeriodEnd is DateTime to && subscription.CurrentPeriodEnd is DateTime end)
+            {
+                var newEnd = end - (to - from);
+                if (newEnd > DateTime.Now)
+                {
+                    subscription.CurrentPeriodEnd = newEnd;
+                    subscription.GraceEndsAt = newEnd.AddDays(settings.GraceDays);
+                }
+                else
+                {
+                    // No paid time left: no grace either, the workshop goes to Gratis (or stays in trial).
+                    subscription.CurrentPeriodEnd = null;
+                    subscription.GraceEndsAt = null;
+                }
+                subscription.UpdatedAt = DateTime.UtcNow;
+            }
+            await _context.SaveChangesAsync();
+            await NotifyAsync(payment.WorkshopId, "sub.refunded", new object?[] { MoneyText(payment.Total) }, Array.Empty<object?>());
+        }
+
+        public const string AutoReferencePrefix = "mitaller-auto-";
+
+        // The code and channel travel in the preapproval reference until the first charge redeems them.
+        private static (Guid WorkshopId, int? CodeId, int? SourceId)? ParseAutoReference(string? reference)
+        {
+            if (reference == null || !reference.StartsWith(AutoReferencePrefix)) return null;
+            var parts = reference[AutoReferencePrefix.Length..].Split('-');
+            if (parts.Length != 3 || !Guid.TryParseExact(parts[0], "N", out var workshopId)
+                || !int.TryParse(parts[1], out var codeId) || !int.TryParse(parts[2], out var sourceId)) return null;
+            return (workshopId, codeId == 0 ? null : codeId, sourceId == 0 ? null : sourceId);
+        }
+
+        /// <summary>
+        /// Monthly automatic charge: prices on the server and returns MP's page where the owner authorizes the card.
+        /// The first charge is when the trial or the paid period ends.
+        /// </summary>
+        public async Task<(string? Url, string? Error)> CreateAutoCheckoutAsync(
+            Guid workshopId, SubscriptionQuoteRequestDto request, MercadoPagoClient mp)
+        {
+            if (!mp.IsConfigured) return (null, "payments-not-configured");
+            if (request.BillingPeriod != BillingPeriod.Monthly) return (null, "invalid-period");
+            var subscription = await GetOrCreateAsync(workshopId);
+            if (subscription.MpPreapprovalId != null) return (null, "auto-already-active");
+            var (quote, error) = await QuoteAsync(workshopId, request);
+            if (quote == null) return (null, error);
+
+            var workshop = await _context.Workshops.SingleAsync(w => w.Id == workshopId);
+            var payerEmail = string.IsNullOrWhiteSpace(request.PayerEmail) ? workshop.Email : request.PayerEmail.Trim();
+            if (string.IsNullOrWhiteSpace(payerEmail) || !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(payerEmail))
+                return (null, "missing-email");
+            var codeId = quote.Code == null ? null
+                : await _context.DiscountCodes.Where(c => c.Code == quote.Code).Select(c => (int?)c.Id).FirstOrDefaultAsync();
+            var reference = $"{AutoReferencePrefix}{workshopId:N}-{codeId ?? 0}-{(codeId == null ? 0 : request.DiscountSourceId ?? 0)}";
+            // MP needs a start date in the future; anything within the hour is charged right away instead.
+            DateTimeOffset? startDate = quote.CoverageStart > DateTime.Now.AddHours(1) ? new DateTimeOffset(quote.CoverageStart) : null;
+
+            var created = await mp.CreatePreapprovalAsync(reference, T.Get(Lang.Of(workshop), "sub.reason.monthly"),
+                quote.Total, payerEmail, startDate, $"{mp.ReturnUrl}?auto=1");
+            return created == null ? (null, "payment-provider-error") : (created.Value.InitPoint, null);
+        }
+
+        /// <summary>
+        /// Applies a preapproval's state: authorized = automatic charge on (an older one is canceled at MP);
+        /// cancelled/paused = off, keeping what's paid. expectedWorkshopId guards the owner's sync call.
+        /// </summary>
+        public async Task<WorkshopSubscription?> ApplyPreapprovalAsync(MpPreapproval preapproval, MercadoPagoClient mp, Guid? expectedWorkshopId = null)
+        {
+            var parsed = ParseAutoReference(preapproval.ExternalReference);
+            if (parsed == null || (expectedWorkshopId != null && parsed.Value.WorkshopId != expectedWorkshopId)) return null;
+            var subscription = await GetOrCreateAsync(parsed.Value.WorkshopId);
+
+            if (preapproval.Status == "authorized" && subscription.MpPreapprovalId != preapproval.Id)
+            {
+                var previous = subscription.MpPreapprovalId;
+                subscription.MpPreapprovalId = preapproval.Id;
+                subscription.PaymentMethod = PaymentMethod.AutoCard;
+                subscription.UpdatedAt = DateTime.UtcNow;
+                await _context.SaveChangesAsync();
+                if (previous != null) await mp.CancelPreapprovalAsync(previous);
+            }
+            else if (preapproval.Status is "cancelled" or "paused" && subscription.MpPreapprovalId == preapproval.Id)
+            {
+                subscription.MpPreapprovalId = null;
+                subscription.PaymentMethod = subscription.CurrentPeriodEnd > DateTime.Now ? PaymentMethod.Manual : PaymentMethod.None;
+                subscription.UpdatedAt = DateTime.UtcNow;
+                await _context.SaveChangesAsync();
+                await NotifyAsync(subscription.WorkshopId, "sub.autoCanceled", Array.Empty<object?>(), Array.Empty<object?>());
+            }
+            return subscription;
+        }
+
+        /// <summary>
+        /// One monthly charge attempt. Stored once per MP payment id; approved extends a month, rejected warns the
+        /// owner (MP retries on its own and the grace days still apply). Throws when MP can't be reached so MP retries.
+        /// </summary>
+        public async Task<SubscriptionPayment?> ApplyAuthorizedPaymentAsync(MpAuthorizedPayment charge, MercadoPagoClient mp)
+        {
+            if (charge.PaymentId == null || charge.PreapprovalId == null) return null; // scheduled, not attempted yet
+            PaymentStatus? status = charge.PaymentStatus switch
+            {
+                "approved" => PaymentStatus.Approved,
+                "rejected" or "cancelled" => PaymentStatus.Rejected,
+                _ => null,
+            };
+            if (status == null) return null;
+            var existing = await _context.SubscriptionPayments.FirstOrDefaultAsync(p => p.MpPaymentId == charge.PaymentId);
+            if (existing != null) return existing;
+
+            var preapproval = await mp.GetPreapprovalAsync(charge.PreapprovalId)
+                ?? throw new HttpRequestException($"Mercado Pago preapproval {charge.PreapprovalId} unavailable");
+            var parsed = ParseAutoReference(preapproval.ExternalReference);
+            if (parsed == null) return null;
+            var subscription = await ApplyPreapprovalAsync(preapproval, mp);
+            if (subscription == null) return null;
+
+            var settings = await GetSettingsAsync();
+            var iva = Math.Round(charge.Amount - charge.Amount / (1 + settings.IvaRate), 2);
+            var taxable = charge.Amount - iva;
+            var payment = new SubscriptionPayment
+            {
+                WorkshopId = subscription.WorkshopId,
+                BillingPeriod = BillingPeriod.Monthly,
+                Method = PaymentMethod.AutoCard,
+                Status = PaymentStatus.Pending,
+                Subtotal = Math.Max(settings.MonthlyPrice, taxable),
+                Discount = Math.Max(0, settings.MonthlyPrice - taxable),
+                Iva = iva,
+                Total = charge.Amount,
+                MpPaymentId = charge.PaymentId,
+                DiscountCodeId = parsed.Value.CodeId,
+                DiscountSourceId = parsed.Value.SourceId,
+            };
+            _context.SubscriptionPayments.Add(payment);
+
+            if (status == PaymentStatus.Rejected)
+            {
+                payment.Status = PaymentStatus.Rejected;
+                // MP retries a declined charge several times; one warning every 3 days is enough.
+                var since = DateTime.UtcNow.AddDays(-3);
+                var warnedRecently = await _context.SubscriptionPayments.AnyAsync(p => p.WorkshopId == subscription.WorkshopId
+                    && p.Method == PaymentMethod.AutoCard && p.Status == PaymentStatus.Rejected && p.CreatedAt > since);
+                await _context.SaveChangesAsync();
+                if (!warnedRecently)
+                    await NotifyAsync(subscription.WorkshopId, "sub.autoFailed", Array.Empty<object?>(), new object?[] { MoneyText(charge.Amount) });
+                return payment;
+            }
+
+            var redeemed = await ApproveAsync(payment, PaymentMethod.AutoCard);
+            if (!redeemed && subscription.DiscountChargesRemaining > 0)
+            {
+                subscription.DiscountChargesRemaining--;
+                await _context.SaveChangesAsync();
+            }
+            // Once the code's charges are used up (or the price changed in Portal Admin) the next charges use the full price.
+            var discounted = subscription.DiscountCodeId != null && subscription.DiscountChargesRemaining != 0;
+            var fullTotal = WithIva(settings.MonthlyPrice, settings.IvaRate);
+            if (!discounted && preapproval.Amount != fullTotal)
+                await mp.UpdatePreapprovalAmountAsync(preapproval.Id, fullTotal);
+            return payment;
+        }
+
+        /// <summary>Owner turns the automatic charge off; the coverage already paid stays.</summary>
+        public async Task<string?> CancelAutoAsync(Guid workshopId, MercadoPagoClient mp)
+        {
+            var subscription = await GetOrCreateAsync(workshopId);
+            var id = subscription.MpPreapprovalId;
+            if (id == null) return "auto-not-active";
+            // Cleared first so MP's "cancelled" webhook finds nothing to do and doesn't send the "canceled" notice.
+            subscription.MpPreapprovalId = null;
+            subscription.PaymentMethod = subscription.CurrentPeriodEnd > DateTime.Now ? PaymentMethod.Manual : PaymentMethod.None;
+            await _context.SaveChangesAsync();
+            if (await mp.CancelPreapprovalAsync(id)) return null;
+            subscription.MpPreapprovalId = id;
+            subscription.PaymentMethod = PaymentMethod.AutoCard;
+            await _context.SaveChangesAsync();
+            return "payment-provider-error";
+        }
+
+        /// <summary>Refunds and chargebacks of any approved payment (topic payment).</summary>
+        public async Task<SubscriptionPayment?> ApplyPaymentStatusAsync(MpPayment mpPayment)
+        {
+            if (mpPayment.Status is not ("refunded" or "charged_back")) return null;
+            var payment = await _context.SubscriptionPayments.FirstOrDefaultAsync(p => p.MpPaymentId == mpPayment.Id && p.Status == PaymentStatus.Approved);
+            if (payment != null) await RefundAsync(payment);
+            return payment;
+        }
+
+        /// <summary>
+        /// Renewal reminder 7 days before a manually paid period ends, and a notice when it has ended (grace days).
+        /// Each goes out once per period. Returns how many were sent.
+        /// </summary>
+        public async Task<int> SendRenewalNoticesAsync()
+        {
+            var now = DateTime.Now;
+            var soon = now.AddDays(7);
+            var sent = 0;
+            var due = await _context.WorkshopSubscriptions
+                .Where(s => s.CurrentPeriodEnd != null && s.MpPreapprovalId == null
+                    && s.CurrentPeriodEnd > now && s.CurrentPeriodEnd <= soon && s.RenewalReminderFor != s.CurrentPeriodEnd)
+                .ToListAsync();
+            foreach (var s in due)
+            {
+                s.RenewalReminderFor = s.CurrentPeriodEnd;
+                await _context.SaveChangesAsync();
+                await NotifyAsync(s.WorkshopId, "sub.renewal", new object?[] { s.CurrentPeriodEnd!.Value.LongDate(await LanguageAsync(s.WorkshopId)) }, Array.Empty<object?>());
+                sent++;
+            }
+            var expired = await _context.WorkshopSubscriptions
+                .Where(s => s.CurrentPeriodEnd != null && s.CurrentPeriodEnd <= now && s.GraceEndsAt > now
+                    && s.ExpiredNoticeFor != s.CurrentPeriodEnd)
+                .ToListAsync();
+            foreach (var s in expired)
+            {
+                s.ExpiredNoticeFor = s.CurrentPeriodEnd;
+                await _context.SaveChangesAsync();
+                await NotifyAsync(s.WorkshopId, "sub.expired", Array.Empty<object?>(), new object?[] { s.GraceEndsAt!.Value.LongDate(await LanguageAsync(s.WorkshopId)) });
+                sent++;
+            }
+            return sent;
+        }
+
+        private async Task<string> LanguageAsync(Guid workshopId) => await _context.LanguageOfAsync(workshopId);
+
+        private static string MoneyText(decimal amount) => amount.ToString("#,##0.00", CultureInfo.InvariantCulture);
+
+        // Bell (also pushed) + email to the workshop owner, in the owner's language.
+        private async Task NotifyAsync(Guid workshopId, string prefix, object?[] titleArgs, object?[] contentArgs)
+        {
+            var workshop = await _context.Workshops.FindAsync(workshopId);
+            if (workshop == null || workshop.IsDeleted) return;
+            var lang = Lang.Of(workshop);
+            var title = T.Get(lang, $"{prefix}.title", titleArgs);
+            var content = T.Get(lang, $"{prefix}.content", contentArgs);
+            _context.Notifications.Add(new Notifications
+            {
+                UserId = workshopId,
+                UserType = UserType.Workshop,
+                Title = title,
+                Content = content,
+                Event = "Subscription",
+            });
+            await _context.SaveChangesAsync();
+            if (string.IsNullOrWhiteSpace(workshop.Email)) return;
+            try
+            {
+                await _emailSender.SendEmailAsync(workshop.Email, T.Get(lang, $"{prefix}.subject"),
+                    EmailLayout.Notice(lang, T.Get(lang, $"{prefix}.heading"), $"{title}. {content}", T.Get(lang, $"{prefix}.sub")));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Subscription email {Prefix} to workshop {WorkshopId} failed", prefix, workshopId);
+            }
         }
 
         private static string DescribeCode(DiscountCode code)

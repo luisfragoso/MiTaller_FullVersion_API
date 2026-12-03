@@ -10,6 +10,8 @@ namespace MiTaller.DTO.Subscription
         public string? BillingPeriod { get; set; }
         public DateTime? CurrentPeriodEnd { get; set; }
         public DateTime? GraceEndsAt { get; set; }
+        // Monthly card charge authorized in Mercado Pago; the next charge is at CurrentPeriodEnd (or trial end).
+        public bool AutoRenew { get; set; }
         // Prices before IVA plus the totals actually charged.
         public decimal MonthlyPrice { get; set; }
         public decimal MonthlyTotal { get; set; }

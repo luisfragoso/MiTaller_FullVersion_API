@@ -34,14 +34,49 @@ namespace MiTaller.Controllers
                 _logger.LogWarning("Mercado Pago webhook with invalid signature (type {Type}, id {Id})", type, dataId);
                 return Unauthorized();
             }
-            // Other topics (subscriptions, chargebacks) are acknowledged until they're handled.
-            if (type != "order" || string.IsNullOrWhiteSpace(dataId)) return Ok();
+            if (string.IsNullOrWhiteSpace(dataId)) return Ok();
 
-            var order = await _mp.GetOrderAsync(dataId);
-            if (order == null) return StatusCode(StatusCodes.Status502BadGateway); // MP retries later
-            var payment = await _subscriptions.ApplyOrderAsync(order);
-            _logger.LogInformation("Mercado Pago order {OrderId} status {Status}/{Detail} -> payment {PaymentId} {PaymentStatus}",
-                order.Id, order.Status, order.StatusDetail, payment?.Id, payment?.Status);
+            // Not answering 2xx makes MP retry later, which is what we want when MP itself can't be read.
+            var badGateway = StatusCode(StatusCodes.Status502BadGateway);
+            try
+            {
+                switch (type)
+                {
+                    case "order":
+                        var order = await _mp.GetOrderAsync(dataId);
+                        if (order == null) return badGateway;
+                        var payment = await _subscriptions.ApplyOrderAsync(order);
+                        _logger.LogInformation("Mercado Pago order {OrderId} status {Status}/{Detail} -> payment {PaymentId} {PaymentStatus}",
+                            order.Id, order.Status, order.StatusDetail, payment?.Id, payment?.Status);
+                        break;
+                    case "subscription_preapproval":
+                        var preapproval = await _mp.GetPreapprovalAsync(dataId);
+                        if (preapproval == null) return badGateway;
+                        var subscription = await _subscriptions.ApplyPreapprovalAsync(preapproval, _mp);
+                        _logger.LogInformation("Mercado Pago preapproval {Id} status {Status} -> workshop {WorkshopId}",
+                            preapproval.Id, preapproval.Status, subscription?.WorkshopId);
+                        break;
+                    case "subscription_authorized_payment":
+                        var charge = await _mp.GetAuthorizedPaymentAsync(dataId);
+                        if (charge == null) return badGateway;
+                        var chargePayment = await _subscriptions.ApplyAuthorizedPaymentAsync(charge, _mp);
+                        _logger.LogInformation("Mercado Pago charge {Id} of preapproval {PreapprovalId} status {Status}/{PaymentStatus} -> payment {PaymentId}",
+                            charge.Id, charge.PreapprovalId, charge.Status, charge.PaymentStatus, chargePayment?.Id);
+                        break;
+                    case "payment":
+                        var mpPayment = await _mp.GetPaymentAsync(dataId);
+                        if (mpPayment == null) return badGateway;
+                        var refunded = await _subscriptions.ApplyPaymentStatusAsync(mpPayment);
+                        if (refunded != null)
+                            _logger.LogInformation("Mercado Pago payment {Id} {Status} -> payment {PaymentId} refunded", mpPayment.Id, mpPayment.Status, refunded.Id);
+                        break;
+                }
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogWarning(ex, "Mercado Pago webhook {Type} {Id}: Mercado Pago unavailable", type, dataId);
+                return badGateway;
+            }
             return Ok();
         }
     }
