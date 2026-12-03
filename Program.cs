@@ -131,6 +131,7 @@ try
 
     // JWT
     builder.Services.AddScoped<JwtService>();
+    builder.Services.AddScoped<AdminTwoFactorService>();
     builder.Services.AddScoped<SubscriptionService>();
     builder.Services.Configure<MercadoPagoSettings>(builder.Configuration.GetSection("MercadoPago"));
     builder.Services.AddHttpClient<MercadoPagoClient>();
@@ -237,6 +238,17 @@ try
     if (args.Length > 0 && args[0] == "seed-admin")
     {
         await SeedAdminAsync(app.Services, args);
+        return;
+    }
+    // Lost phone: dotnet MiTaller.dll disable-admin-2fa <correo>, run on the server
+    if (args.Length > 1 && args[0] == "disable-admin-2fa")
+    {
+        using var scope = app.Services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<BaseIdentityUser>>();
+        var admin = users.Users.FirstOrDefault(u => u.Email == args[1] && u.UserType == UserType.Admin);
+        if (admin == null) { Console.WriteLine("No existe una cuenta admin con ese correo."); return; }
+        await scope.ServiceProvider.GetRequiredService<AdminTwoFactorService>().DisableAsync(admin);
+        Console.WriteLine("Verificación en dos pasos desactivada; entra con tu contraseña y vuelve a activarla.");
         return;
     }
 

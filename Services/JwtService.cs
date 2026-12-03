@@ -33,10 +33,7 @@ namespace MiTaller.Services
             // El claim de admin de plataforma solo se otorga a la cuenta fija configurada
             // en Admin:UserId. No hay ningún endpoint ni flujo que pueda asignarlo a otra
             // cuenta - se establece una sola vez a mano (ver scripts/seed-admin.sql).
-            var adminUserId = _configuration["Admin:UserId"];
-            var isPlatformAdmin = !string.IsNullOrEmpty(adminUserId)
-                && Guid.TryParse(adminUserId, out var adminGuid)
-                && adminGuid == user.Id;
+            var isPlatformAdmin = IsPlatformAdmin(user);
 
             if (isPlatformAdmin)
             {
@@ -56,6 +53,9 @@ namespace MiTaller.Services
 
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
+
+        public bool IsPlatformAdmin(BaseIdentityUser user) =>
+            Guid.TryParse(_configuration["Admin:UserId"], out var adminGuid) && adminGuid == user.Id;
     }
 
 }

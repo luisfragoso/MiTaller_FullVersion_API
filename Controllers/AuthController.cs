@@ -32,12 +32,14 @@ namespace MiTaller.Controllers
         private readonly JwtService _jwtService;
         private readonly IEmailSender _emailSender;
         private readonly DataContext _context;
+        private readonly AdminTwoFactorService _adminTwoFactor;
 
         private const int MaxCodeAttempts = 5;
         private static readonly TimeSpan CodeLockout = TimeSpan.FromMinutes(30);
 
-        public AuthController(UserManager<BaseIdentityUser> userManager, JwtService jwtService, IEmailSender emailSender, DataContext dataContext)
+        public AuthController(UserManager<BaseIdentityUser> userManager, JwtService jwtService, IEmailSender emailSender, DataContext dataContext, AdminTwoFactorService adminTwoFactor)
         {
+            _adminTwoFactor = adminTwoFactor;
             _userManager = userManager;
             _jwtService = jwtService;
             _emailSender = emailSender;
@@ -109,6 +111,18 @@ namespace MiTaller.Controllers
                 }
 
                 await _userManager.ResetAccessFailedCountAsync(user);
+
+                // Platform admin with an authenticator app: the session token comes from api/admin/security/login-2fa
+                if (user.TwoFactorEnabled && _jwtService.IsPlatformAdmin(user))
+                {
+                    return Ok(new LoginResponseDto
+                    {
+                        Id = user.Id,
+                        UserType = user.UserType,
+                        RequiresTwoFactor = true,
+                        MfaToken = _adminTwoFactor.CreateMfaToken(user),
+                    });
+                }
 
                 if (!string.IsNullOrWhiteSpace(model.DeviceToken))
                     await ClaimDeviceTokenAsync(user, model.DeviceToken.Trim());
