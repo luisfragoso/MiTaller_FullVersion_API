@@ -608,6 +608,33 @@ namespace MiTaller.Services
                 await NotifyAsync(s.WorkshopId, "sub.renewal", new object?[] { s.CurrentPeriodEnd!.Value.LongDate(await LanguageAsync(s.WorkshopId)) }, Array.Empty<object?>());
                 sent++;
             }
+            // LFPC art. 76 Bis VIII: notice at least 5 natural days before each automatic charge (the first one is at trial end).
+            var autoDue = (await _context.WorkshopSubscriptions
+                    .Where(s => s.MpPreapprovalId != null && (s.CurrentPeriodEnd ?? s.TrialEndsAt) > now
+                        && (s.CurrentPeriodEnd ?? s.TrialEndsAt) <= soon)
+                    .ToListAsync())
+                .Where(s => s.RenewalReminderFor != (s.CurrentPeriodEnd ?? s.TrialEndsAt)).ToList();
+            if (autoDue.Count > 0)
+            {
+                var settings = await GetSettingsAsync();
+                var fullTotal = WithIva(settings.MonthlyPrice, settings.IvaRate);
+                foreach (var s in autoDue)
+                {
+                    var chargeDate = s.CurrentPeriodEnd ?? s.TrialEndsAt;
+                    s.RenewalReminderFor = chargeDate;
+                    await _context.SaveChangesAsync();
+                    var discounted = s.DiscountCodeId != null && s.DiscountChargesRemaining != 0;
+                    decimal? amount = discounted
+                        ? (await _context.SubscriptionPayments
+                            .Where(p => p.WorkshopId == s.WorkshopId && p.Method == PaymentMethod.AutoCard && p.Status == PaymentStatus.Approved)
+                            .OrderByDescending(p => p.CreatedAt).Select(p => (decimal?)p.Total).FirstOrDefaultAsync())
+                        : fullTotal;
+                    var date = chargeDate.LongDate(await LanguageAsync(s.WorkshopId));
+                    await NotifyAsync(s.WorkshopId, amount == null ? "sub.autoUpcomingNoAmount" : "sub.autoUpcoming",
+                        new object?[] { date }, new object?[] { amount == null ? null : MoneyText(amount.Value) });
+                    sent++;
+                }
+            }
             var expired = await _context.WorkshopSubscriptions
                 .Where(s => s.CurrentPeriodEnd != null && s.CurrentPeriodEnd <= now && s.GraceEndsAt > now
                     && s.ExpiredNoticeFor != s.CurrentPeriodEnd)

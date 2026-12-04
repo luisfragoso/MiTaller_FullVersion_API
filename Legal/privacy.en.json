@@ -1,48 +1,48 @@
 {"titulo":"COMPREHENSIVE PRIVACY NOTICE","secciones":[
-{"titulo":"MITALLER – DIGITAL PLATFORM FOR AUTO REPAIR SHOPS AND THEIR CUSTOMERS."},
 {"tipo":"texto","valor":"This English version is a convenience translation. In case of any discrepancy, the Spanish version prevails."},
+{"tipo":"texto","valor":"Last updated: December 3, 2026"},
+{"tipo":"texto","valor":"This notice applies to the shop system (web and Android), the driver app and the www.mitaller.io website."},
 {"titulo":"1. IDENTITY AND ADDRESS OF THE DATA CONTROLLER","contenido":[
-{"tipo":"texto","valor":"MI TALLER S.A. DE C.V. (hereinafter, MiTaller), with address at Calle Yuca, Casa 54, Colonia Las Vegas, Texcoco, State of Mexico, is responsible for the processing of your personal data under the terms of this Privacy Notice."},
-{"tipo":"texto","valor":"For any questions or requests regarding your personal data, you can contact us at {info}."}]},
-{"titulo":"2. PERSONAL DATA COLLECTED","contenido":[
-{"tipo":"texto","valor":"To provide our services, MiTaller may collect the following categories of personal data:"},
-{"tipo":"lista","elementos":["Identification data: full name, CURP, RFC (tax ID), official ID (INE/passport), date of birth.","Contact data: phone, email, address.","Financial and asset data: bank account information, credit history, income, expenses, financial statements.","Geolocation data: real-time device location (if explicit consent is given in the app).","Data about your auto repair shop: trade name, legal name, location, tax records, customers served."]},
-{"tipo":"texto","valor":"MiTaller does not collect sensitive personal data, such as health data, religion, ethnic origin or sexual orientation, among others."}]},
-{"titulo":"3. PURPOSES OF DATA PROCESSING","contenido":[
-{"tipo":"texto","valor":"The personal data collected will be used for the following purposes:"},
-{"tipo":"subtitulo","valor":"Primary purposes (required for the service)"},
-{"tipo":"lista","elementos":["Creating and managing your MiTaller account.","Registering and managing your auto repair shop on the platform.","Connecting with customers, insurance companies, auto parts suppliers and fintechs to offer financial and commercial services.","Managing credit applications with partner fintechs.","Evaluating your credit history if you apply for financing.","Invoicing and collecting subscriptions or transactions made on the platform.","Preventing fraud, money laundering and illicit financing.","Complying with tax and regulatory obligations."]},
-{"tipo":"subtitulo","valor":"Secondary purposes (optional)"},
-{"tipo":"lista","elementos":["Sending advertising and promotions.","Data analysis to improve the user experience.","Satisfaction surveys and market research."]},
-{"tipo":"texto","valor":"If you do not want your data to be used for secondary purposes, you can request it by sending an email to {info}"}]},
-{"titulo":"4. TRANSFER OF PERSONAL DATA","contenido":[
-{"tipo":"texto","valor":"Your personal data may be shared with the following third parties, solely for the purposes described herein:"},
-{"tipo":"lista","elementos":["Financial institutions and Fintechs: to process credit or financing applications.","Insurance companies: to quote policies and vehicle insurance.","Auto parts suppliers: to purchase parts and materials for your shop.","Tax and regulatory authorities: in compliance with legal and tax obligations."]},
-{"tipo":"texto","valor":"Data transfers are carried out under strict security measures and in compliance with the LFPDPPP (Mexican Federal Law on the Protection of Personal Data Held by Private Parties)."}]},
-{"titulo":"5. LEGAL BASIS FOR PROCESSING","contenido":[
-{"tipo":"texto","valor":"Your data is processed on the basis of:"},
-{"tipo":"lista","elementos":["Express consent given by the user when signing up on the platform.","Contractual obligations arising from the use of MiTaller's services.","Legitimate interests in fraud prevention and platform security.","Legal obligations applicable to MiTaller and its business partners."]}]},
-{"titulo":"6. SECURITY MEASURES","contenido":[
-{"tipo":"texto","valor":"To protect your personal data, MiTaller implements administrative, technical and physical security measures, including:"},
-{"tipo":"lista","elementos":["Encryption of sensitive data.","Access to information restricted to authorized personnel only.","Secure storage on servers with advanced security protocols."]}]},
-{"titulo":"7. ARCO RIGHTS (Access, Rectification, Cancellation and Opposition)","contenido":[
-{"tipo":"texto","valor":"You have the right to:"},
-{"tipo":"lista","elementos":["Access your personal data held by MiTaller.","Rectify inaccurate or incomplete data.","Cancel your data when you consider it is not necessary for the purposes described.","Oppose the use of your data for secondary or commercial purposes."]},
-{"tipo":"texto","valor":"To exercise these rights, send a request to {info} with the following information:"},
-{"tipo":"lista","elementos":["•\tFull name.","•\tCopy of official ID.","•\tClear description of the right you wish to exercise."]},
-{"tipo":"texto","valor":"Requests will be answered within a maximum of 20 business days."}]},
-{"titulo":"8. WITHDRAWAL OF CONSENT AND ACCOUNT DELETION","contenido":[
-{"tipo":"texto","valor":"If you wish to withdraw your consent to the processing of your data or delete your MiTaller account, you can request it at {info}"},
-{"tipo":"texto","valor":"Data will be deleted within 30 business days, unless there is a legal obligation to keep it."}]},
-{"titulo":"9. USE OF COOKIES AND SIMILAR TECHNOLOGIES","contenido":[
-{"tipo":"texto","valor":"MiTaller may use cookies and tracking technologies to improve the user experience on the platform. You can disable cookies in your browser settings."}]},
-{"titulo":"10. CHANGES TO THE PRIVACY NOTICE","contenido":[
-{"tipo":"texto","valor":"MiTaller reserves the right to modify this privacy notice at any time. Changes will be notified through our platform and/or by email."}]},
-{"titulo":"11. JURISDICTION AND APPLICABLE LAWS","contenido":[
-{"tipo":"texto","valor":"This Privacy Notice is governed by the Mexican Federal Law on the Protection of Personal Data Held by Private Parties (LFPDPPP) and other applicable regulations in Mexico."},
-{"tipo":"texto","valor":"In the event of a dispute, the parties submit to the jurisdiction of the courts of the State of Mexico, waiving any other jurisdiction that may correspond to them."}]},
-{"titulo":"12. CONTACT","contenido":[
-{"tipo":"texto","valor":"For any questions or clarifications about this Privacy Notice, you can contact us at:"},
-{"tipo":"lista","elementos":["Email: {info}","Address: Calle Yuca, Casa 54, Colonia Las Vegas, Texcoco, State of Mexico."]},
-{"tipo":"texto","valor":"Last updated: March 18, 2025"}]}
+{"tipo":"texto","valor":"MI TALLER S.A. DE C.V. (hereinafter, MiTaller), with address at Calle Yuca, Casa 54, Colonia Las Vegas, Texcoco, State of Mexico, is responsible for processing your personal data under this Privacy Notice and the Federal Law on the Protection of Personal Data Held by Private Parties (LFPDPPP). Contact: {info}."}]},
+{"titulo":"2. PERSONAL DATA WE PROCESS","contenido":[
+{"tipo":"subtitulo","valor":"If you use the driver app"},
+{"tipo":"lista","elementos":["Identification and contact: name, email, mobile phone and, if you provide them, landline and profile photo.","Vehicles: make, model, version, year, color, plates, serial number, mileage and photos.","Relationship with shops: appointments, quotes, inspections, service history, reviews and messages.","Emergency contacts: name, phone and email of the people you register. By registering them, you confirm you have informed them.","Location: only when you report an accident, request roadside assistance or look for nearby shops, and only if you grant permission on your device.","Community and support: your ideas, votes, tickets and conversations with the automated assistant."]},
+{"tipo":"subtitulo","valor":"If you are a shop or a shop employee"},
+{"tipo":"lista","elementos":["About the shop and its owner: name of the person in charge, shop name, email, phones, address and location, logo and photos, services and hours.","About employees: name, email, photo and permissions within the system.","Business information you enter: expenses, income, notes, quotes and inspections.","Subscription: plan, periods and payments (amount, Mercado Pago reference and status). We do not receive or store card details."]},
+{"tipo":"subtitulo","valor":"For everyone"},
+{"tipo":"lista","elementos":["Acceptance record: the name you type when accepting these documents, the date and time, the IP address, the device and the app version.","Technical data: identifier to send you notifications, language, IP address and security logs. In the driver app and on the Free plan, your device's advertising identifier (Google AdMob).","On the website: what you write in the chat or contact form (name, shop, city, phone, email, shop size and what you need), the page and campaign you came from, and the cookies described in section 10."]},
+{"tipo":"texto","valor":"We do not ask for sensitive personal data (such as health, ethnic origin, religion or sexual orientation), CURP, official ID or bank details. Do not write such data in messages, notes or the chat."}]},
+{"titulo":"3. DATA ENTERED BY A SHOP AND YOUR CUSTOMER ACCOUNT","contenido":[
+{"tipo":"texto","valor":"When a shop serves you, it may record your name, email, phone and vehicles in MiTaller and create your customer account with them. In that case the shop is responsible for that data towards you and MiTaller processes it on the shop's behalf, under the processing agreement the shop signs with us. You have a single customer account: if you later sign in to the app, you will see there the vehicles, appointments, quotes and inspections that shops recorded with you."},
+{"tipo":"texto","valor":"If you give your email or phone to another shop, that shop can find your account by typing them in full and see your name, photo and vehicles in order to serve you. No shop can search for you by name alone if it has not served you before."}]},
+{"titulo":"4. PURPOSES","contenido":[
+{"tipo":"subtitulo","valor":"Purposes necessary to provide the service"},
+{"tipo":"lista","elementos":["Create and manage your account and verify your email.","Connect shops with their customers: appointments, quotes, inspections, service history, messages and reviews.","Send accident notices to your emergency contacts and roadside assistance requests to the shop you choose.","Send you service notifications and emails (appointments, quotes, payments, account security).","Manage shop subscriptions: trial, payments, receipts and charge notices.","Keep the record of your acceptance of the terms and notices.","Handle support, community ideas and ARCO rights requests.","Protect the Platform, prevent fraud and comply with legal obligations."]},
+{"tipo":"subtitulo","valor":"Additional purposes (you may refuse)"},
+{"tipo":"lista","elementos":["Send you MiTaller news, tips and promotions.","Surveys and studies to improve the Platform.","Show you personalized ads in the driver app and on the Free plan.","On the website, contact you when you ask us to in the chat or form."]},
+{"tipo":"texto","valor":"Refusing the additional purposes does not affect the service. You can do so from the unsubscribe link in each email, from the app's notification settings, from your device's ad settings or by writing to {info}."}]},
+{"titulo":"5. WHO WE SHARE YOUR DATA WITH","contenido":[
+{"tipo":"texto","valor":"We do not sell your data. We share it only in these cases:"},
+{"tipo":"lista","elementos":["With the shop you choose or that serves you, to provide the service you request (appointments, quotes, roadside assistance).","With your emergency contacts, when you report an accident.","With authorities, when a law or an order requires it."]},
+{"tipo":"texto","valor":"These communications are necessary for the service you request or are required by law, so they do not require your additional consent. We also rely on providers that process data only on our behalf and under our instructions, without being able to use it for their own purposes: server hosting and backups, email delivery, notifications (Google Firebase), payments (Mercado Pago), advertising (Google AdMob), website analytics and protection (Google Analytics and reCAPTCHA) and the artificial intelligence provider that generates the website chat's answers (OpenAI, with servers in the United States)."}]},
+{"titulo":"6. HOW TO LIMIT THE USE OF YOUR DATA","contenido":[
+{"tipo":"lista","elementos":["Turn notification types on or off from the app's settings.","Remove location, camera or photo permissions from your device settings; only the features that use them will stop working.","Unsubscribe from informational emails via the link in each email.","Reject the website's analytics cookies in the cookie banner or in Cookie preferences.","Ask us to add you to our exclusion list by writing to {info}."]}]},
+{"titulo":"7. ARCO RIGHTS AND WITHDRAWAL OF CONSENT","contenido":[
+{"tipo":"texto","valor":"You can access, rectify or cancel your data or object to its use (ARCO rights), and withdraw your consent, by sending a request to {info} with:"},
+{"tipo":"lista","elementos":["Your name and a way to reply to you.","A document proving your identity or, where applicable, that of your representative.","A clear description of the data and the right you want to exercise, and any detail that helps locate it."]},
+{"tipo":"texto","valor":"We will reply within 20 days at most and, if appropriate, carry it out within the following 15 days. These periods may be extended once for an equal period when the case justifies it. The procedure is free of charge. If the data was entered by a shop, we will help you get your request to it. To delete your account, see www.mitaller.io/eliminar-cuenta."}]},
+{"titulo":"8. SECURITY AND RETENTION","contenido":[
+{"tipo":"texto","valor":"We use administrative, technical and physical measures to protect your data: encrypted connections, encrypted passwords, access separated by shop and by employee permissions, two-step verification for administration staff and encrypted backups. If a breach occurs that significantly affects your rights, we will inform you without delay."},
+{"tipo":"texto","valor":"We keep your data while you have an account and, afterwards, only for as long as the law or the handling of a claim requires."}]},
+{"titulo":"9. AUTOMATED ASSISTANT AND EMAILS","contenido":[
+{"tipo":"lista","elementos":["The Juan Mecánico chat is handled by an automated assistant, not a person; its answers may contain errors.","On the website, what you write in the chat is sent to the artificial intelligence provider to generate the answer. We keep the conversation to follow up if you leave your details and to improve the answers; only authorized staff review it.","In informational emails we record whether they were opened and which links were clicked. Each email includes an unsubscribe link."]}]},
+{"titulo":"10. COOKIES AND SIMILAR TECHNOLOGIES","contenido":[
+{"tipo":"lista","elementos":["Website analytics cookies (Google Analytics): they measure in aggregate which pages are visited. They are only enabled if you accept them.","Spam protection (Google reCAPTCHA) on the contact form.","Browser and app local storage: to remember your session, your language, your cookie choice and, in the website chat, a random visitor identifier."]},
+{"tipo":"texto","valor":"You can change your choice from Cookie preferences at the bottom of the website or delete cookies from your browser."}]},
+{"titulo":"11. CHANGES TO THIS NOTICE","contenido":[
+{"tipo":"texto","valor":"We will let you know of any change on the Platform or by email, with the new update date. If the change requires your consent, we will ask for it again."}]},
+{"titulo":"12. AUTHORITY","contenido":[
+{"tipo":"texto","valor":"If you believe your right to personal data protection has been violated, you can go to the competent authority, currently the Secretariat of Anti-Corruption and Good Governance (Secretaría Anticorrupción y Buen Gobierno)."}]},
+{"titulo":"13. CONTACT","contenido":[
+{"tipo":"lista","elementos":["Email: {info}","Address: Calle Yuca, Casa 54, Colonia Las Vegas, Texcoco, State of Mexico."]}]}
 ]}

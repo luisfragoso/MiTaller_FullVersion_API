@@ -1,54 +1,53 @@
 {"titulo":"TERMS AND CONDITIONS OF USE","secciones":[
 {"tipo":"texto","valor":"This English version is a convenience translation. In case of any discrepancy, the Spanish version prevails."},
-{"tipo":"texto","valor":"Last updated: March 18, 2025"},
-{"titulo":"1. IDENTITY OF THE PROVIDER","contenido":[
-{"tipo":"texto","valor":"This document sets out the terms and conditions under which MiTaller (the Platform), operated by MiTaller (We), offers its services to users (Users) in Mexico."},
-{"tipo":"texto","valor":"For any questions, Users can contact us at:"},
+{"tipo":"texto","valor":"Last updated: December 3, 2026"},
+{"titulo":"1. WHO WE ARE","contenido":[
+{"tipo":"texto","valor":"These terms and conditions govern the use of MiTaller (the Platform), operated by MiTaller (We), by repair shops, their employees and vehicle owners (Users) in Mexico. The Platform includes the shop system (web and Android), the driver app and the www.mitaller.io website."},
+{"tipo":"texto","valor":"For questions, clarifications or complaints you can contact us at:"},
 {"tipo":"lista","elementos":["Email: {info}","Address: Calle Yuca, Casa 54, Colonia Las Vegas, Texcoco, State of Mexico."]}]},
-{"titulo":"2. ACCEPTANCE OF THE TERMS AND CONDITIONS","contenido":[
-{"tipo":"texto","valor":"By signing up for MiTaller, Users confirm that they have read and understood these terms and agree to comply with them. If they do not agree, they must not use the platform."}]},
-{"titulo":"3. SERVICES OFFERED","contenido":[
-{"tipo":"texto","valor":"MiTaller offers auto repair shops and their customers a digital solution for shop management, including:"},
-{"tipo":"lista","elementos":["Management of the shop's income and expenses.","Credit applications to affiliated financial institutions (Fintechs).","Customer and vehicle management.","Sending quotes and communicating with customers.","Sale of advertising space within the platform to promote shops' services.","Future integration with insurance companies and auto parts suppliers."]},
-{"tipo":"texto","valor":"Services may be modified or expanded without prior notice, as determined by MiTaller."}]},
-{"titulo":"4. REQUIREMENTS TO USE THE PLATFORM","contenido":[
-{"tipo":"texto","valor":"To access MiTaller, Users must:"},
-{"tipo":"lista","elementos":["Be at least 18 years old.","Provide truthful and up-to-date information.","Not use the platform for unlawful purposes."]},
-{"tipo":"texto","valor":"MiTaller reserves the right to suspend or cancel accounts if it detects false information or misuse."}]},
-{"titulo":"5. USER RESPONSIBILITIES","contenido":[
-{"tipo":"texto","valor":"Users agree to:"},
-{"tipo":"lista","elementos":["Use the platform in accordance with the law and these terms.","Not share their account with third parties.","Not attempt to access other users' information without authorization.","Keep their information on the platform up to date."]},
-{"tipo":"texto","valor":"Failure to meet these responsibilities may result in the suspension or cancellation of the account."}]},
-{"titulo":"6. CREDIT APPLICATIONS AND RELATIONSHIP WITH FINTECHS","contenido":[
-{"tipo":"texto","valor":"The platform allows shops to apply for credit through affiliated Fintechs."},
-{"tipo":"lista","elementos":["MiTaller is not a financial institution and acts only as a technology intermediary.","Credit approval depends exclusively on the Fintechs, according to their policies and risk analysis.","By applying for credit, the user authorizes the sharing of their information with the selected Fintechs."]},
-{"tipo":"texto","valor":"Disclaimer: MiTaller is not responsible for the granting or rejection of credit, nor for the terms applied by the Fintechs."}]},
-{"titulo":"7. PRIVACY AND USE OF DATA","contenido":[
-{"tipo":"texto","valor":"The processing of personal data is governed by our Privacy Notice."},
-{"tipo":"texto","valor":"Main considerations:"},
-{"tipo":"lista","elementos":["Data may be shared with Fintechs, insurance companies, auto parts suppliers and other third parties in order to provide the services.","Users may exercise their ARCO rights (Access, Rectification, Cancellation and Opposition) under the Mexican Federal Law on the Protection of Personal Data Held by Private Parties."]},
-{"tipo":"texto","valor":"MiTaller implements security measures to protect information, but is not responsible for security breaches beyond its control."}]},
-{"titulo":"8. FEES, SUBSCRIPTIONS AND ADVERTISING","contenido":[
-{"tipo":"lista","elementos":["Signing up for MiTaller is free.","A subscription will apply when the shop registers more than 16 customers on the platform.","Subscription fees will be communicated on the platform and may change without prior notice.","MiTaller also sells advertising space within the platform so shops can promote their services to other users.","Advertising prices and conditions will be set by MiTaller and may change at any time."]},
-{"tipo":"texto","valor":"MiTaller reserves the right to suspend services in case of non-payment, both for subscriptions and for purchased advertising."}]},
-{"titulo":"9. INTELLECTUAL PROPERTY","contenido":[
-{"tipo":"texto","valor":"All rights to the platform, its design, code and content belong to MiTaller."},
-{"tipo":"lista","elementos":["Users may not copy, modify or distribute the software without authorization.","Use of the brand or logos without written permission is prohibited."]},
-{"tipo":"texto","valor":"Any violation of these rights will be sanctioned under the Mexican Federal Copyright Law and other applicable regulations."}]},
-{"titulo":"10. LIMITATION OF LIABILITY","contenido":[
-{"tipo":"texto","valor":"MiTaller is not responsible for:"},
-{"tipo":"lista","elementos":["Errors or interruptions on the platform.","Financial losses arising from the use of the service.","Breaches by Fintechs, insurance companies or other third parties.","Decisions made by Users based on information on the platform.","Results obtained from advertising purchased within the platform.","The use each shop makes of the personal data of its customers that the shop itself enters on the platform, for which the shop is responsible under the Data Processing Agreement."]}]},
-{"titulo":"11. ACCOUNT CANCELLATION AND DATA DELETION","contenido":[
-{"tipo":"texto","valor":"Users may cancel their account at any time by sending a request to {info}"},
-{"tipo":"lista","elementos":["MiTaller will delete the data in accordance with applicable regulations, except where there is a legal obligation to keep it.","If the User has a debt with an affiliated Fintech, cancelling the account does not cancel their obligations to that entity."]}]},
-{"titulo":"12. CHANGES TO THE TERMS AND CONDITIONS","contenido":[
-{"tipo":"texto","valor":"MiTaller may modify these terms at any time. Changes will be notified through the platform or by email."},
-{"tipo":"texto","valor":"Continued use of the platform implies acceptance of the changes."}]},
-{"titulo":"13. JURISDICTION AND GOVERNING LAW","contenido":[
-{"tipo":"texto","valor":"These terms are governed by the laws of Mexico."},
-{"tipo":"lista","elementos":["Any dispute will be resolved before the courts of the State of Mexico."]},
-{"tipo":"texto","valor":"MiTaller encourages resolving disputes amicably before resorting to legal proceedings."}]},
-{"titulo":"14. CONTACT AND SUPPORT","contenido":[
-{"tipo":"texto","valor":"For questions or clarifications, Users can contact us at:"},
+{"titulo":"2. ACCEPTANCE AND RECORD OF ACCEPTANCE","contenido":[
+{"tipo":"texto","valor":"When you create your account, and whenever the version of these documents changes, the Platform shows you these terms, the Privacy Notice and, if you are a shop, the Data Processing Agreement, together with a confirmation screen where you check each point and type your name."},
+{"tipo":"texto","valor":"That confirmation is your consent by electronic means. We keep a record with the version and exact text you accepted, the name you typed, the date and time, the IP address, the device and the app version, and we email you a copy. If you do not agree with these terms, do not use the Platform."}]},
+{"titulo":"3. WHAT MITALLER IS","contenido":[
+{"tipo":"texto","valor":"MiTaller is a technology tool. For shops, it helps run the business: schedule and appointments, customers and vehicles, inspections, quotes, messages, employees, services, expenses and income. For vehicle owners, it helps keep their vehicles, find shops, book appointments, receive quotes, check service history and use support features such as the accident report and the roadside assistance request."},
+{"tipo":"texto","valor":"Features shown as coming soon (for example, financing) are not part of the service until they are enabled; if any of them requires its own conditions, we will show them to you before you use it."}]},
+{"titulo":"4. MITALLER'S ROLE BETWEEN SHOPS AND CUSTOMERS","contenido":[
+{"tipo":"texto","valor":"MiTaller only connects shops with their customers and gives them tools to get organized. MiTaller is not a repair shop and is not part of the deal between the shop and its customer. In particular:"},
+{"tipo":"lista","elementos":["MiTaller does not inspect, diagnose or repair vehicles and does not provide the services offered by the shops.","The shop sets its prices, timelines and warranties and agrees on the service directly with its customer. Quotes, estimates and diagnoses shown on the Platform are prepared by the shop.","Payment for the shop's services is made directly between the customer and the shop. MiTaller does not receive that money, does not collect on the shop's behalf and does not guarantee that the customer pays or that the shop performs.","Complaints about the quality of a repair or service, warranties or charges made by the shop are addressed to the shop that provided the service, which is liable for them under the law.","Each shop's information (name, location, services, hours, photos) is entered by the shop itself. MiTaller does not certify its technical ability. Reviews are users' opinions."]},
+{"tipo":"texto","valor":"The above does not limit MiTaller's liability for its own obligations: that the Platform works as offered, that subscriptions are charged correctly and that personal data is protected. If we receive a report of abuse or fraud, we may review the case, help the parties communicate and suspend accounts, without this making us a party to the deal between them."}]},
+{"titulo":"5. REQUIREMENTS TO USE THE PLATFORM","contenido":[
+{"tipo":"lista","elementos":["Be at least 18 years old.","Provide true information and keep it up to date.","Use a personal account: do not share your password. The shop may give its employees access with their own account and permissions, and is responsible for what they do with it.","Do not use the Platform for unlawful purposes."]},
+{"tipo":"texto","valor":"We may suspend or cancel accounts with false information or that misuse the Platform, letting you know the reason."}]},
+{"titulo":"6. USER OBLIGATIONS","contenido":[
+{"tipo":"lista","elementos":["Use the Platform in accordance with the law and these terms.","Do not try to access other users' accounts or information.","Enter other people's data (customers, employees, emergency contacts) only if you are entitled to and have informed them.","Do not post false or offensive content or content that infringes third-party rights, including reviews.","Do not use the emergency features as a joke or to bother other people."]}]},
+{"titulo":"7. PLANS, FREE TRIAL AND PAYMENTS (SHOPS)","contenido":[
+{"tipo":"texto","valor":"The driver app is free. Shops have two plans:"},
+{"tipo":"lista","elementos":["Free trial: every new shop gets 3 months of the Pro plan at no cost and without a card. When it ends, if the shop does not subscribe, it moves to the Free plan; nothing is charged.","Free plan: no cost, with limits (1 employee, 20 new vehicle or inspection registrations per calendar month and no finance sections). Your information is kept.","Pro plan: all features without those limits. The current price is shown with VAT included on the website and in My subscription before you pay. You can pay monthly or yearly; the annual payment covers 12 months for the price of 10."]},
+{"tipo":"subtitulo","valor":"How you pay"},
+{"tipo":"lista","elementos":["The plan is purchased from the web version. Payments are processed on Mercado Pago's pages; MiTaller does not receive or store your card details.","Per-period payment: you pay for one month or one year and it does not renew on its own. We remind you before it ends.","Automatic monthly card charge: it is only enabled if you expressly authorize it in My subscription, where you are shown the amount, the frequency (every month) and the charge date. We will email you at least 5 calendar days before each automatic charge.","If you subscribe during the trial, your paid period starts when the trial ends; you do not lose trial days.","Discount codes apply under the conditions each code shows before you pay.","You receive a receipt for each approved payment. If you need an invoice (CFDI), request it at {info} with your tax details."]},
+{"tipo":"subtitulo","valor":"Cancellation, failed payments and refunds"},
+{"tipo":"lista","elementos":["You can cancel the automatic charge at any time from My subscription, immediately and without penalty. You keep the Pro plan until the end of the period already paid and no further charges are made.","If a charge is declined or a payment expires, you have 7 grace days with the Pro plan to pay. After that, the account moves to the Free plan without losing information.","If a payment is refunded, the period that payment covered is removed.","Price changes are announced at least 30 calendar days in advance and apply from the next period; if you do not agree, you can cancel before then without penalty."]}]},
+{"titulo":"8. ADVERTISING","contenido":[
+{"tipo":"texto","valor":"The driver app and the Free plan for shops may show third-party ads (Google AdMob). MiTaller is not responsible for products or services advertised by third parties."}]},
+{"titulo":"9. EMERGENCY SUPPORT FEATURES","contenido":[
+{"tipo":"texto","valor":"The accident report notifies the emergency contacts you registered and shares your device's location at that moment. The roadside assistance request sends your location and your message to the shop you choose."},
+{"tipo":"texto","valor":"These features help you notify people you trust or a shop; they do not replace emergency services. In an emergency, call 911. Delivery of the notices depends on your connection, your device permissions and the contact details you registered, and whether an assistance request is handled depends on the shop."}]},
+{"titulo":"10. AUTOMATED ASSISTANT","contenido":[
+{"tipo":"texto","valor":"Juan Mecánico is an automated assistant, not a person. Its answers are for guidance only, may contain errors and are not a diagnosis of your vehicle; for that, go to a shop. The valid conditions and prices are those published on the Platform."}]},
+{"titulo":"11. PRIVACY AND PERSONAL DATA","contenido":[
+{"tipo":"texto","valor":"The processing of your personal data is governed by the Privacy Notice. Data a shop enters about its own customers is also governed by the Data Processing Agreement the shop accepts when signing up: the shop decides what it uses that data for and is responsible for it, and MiTaller processes it on the shop's behalf."}]},
+{"titulo":"12. INTELLECTUAL PROPERTY AND CONTENT","contenido":[
+{"tipo":"texto","valor":"The Platform, its design, code, brand and logos belong to MiTaller. You may not copy, modify or distribute them without written permission."},
+{"tipo":"texto","valor":"The information and photos you upload remain yours. You allow us to store them and show them within the Platform only to provide the service to you."}]},
+{"titulo":"13. AVAILABILITY AND LIABILITY","contenido":[
+{"tipo":"texto","valor":"We work to keep the Platform available and back up the information, but there may be interruptions due to maintenance or third-party failures (internet, hosting providers, app stores, Mercado Pago). When a failure attributable to MiTaller affects the paid service, you can request the compensation the law provides."},
+{"tipo":"texto","valor":"To the extent permitted by law, MiTaller is not liable for the services, prices, warranties, charges or debts between shops and customers (section 4), for acts of third parties outside the Platform, or for decisions users make based on information they themselves enter."}]},
+{"titulo":"14. ACCOUNT CANCELLATION AND DATA DELETION","contenido":[
+{"tipo":"texto","valor":"You can cancel your account at any time. The steps, which data we delete and which we keep because the law requires it are at www.mitaller.io/eliminar-cuenta; you can also request it at {info}."}]},
+{"titulo":"15. CHANGES TO THESE TERMS","contenido":[
+{"tipo":"texto","valor":"If we change these terms, we will let you know on the Platform or by email at least 15 calendar days in advance, except for changes required by law. When a change is significant we will ask you to confirm again. If you do not agree, you can cancel your account or subscription without penalty before it takes effect."}]},
+{"titulo":"16. GOVERNING LAW AND DISPUTES","contenido":[
+{"tipo":"texto","valor":"These terms are governed by the laws of Mexico. We will try to resolve any problem amicably through {info}. If you are a consumer, you can go to the Federal Consumer Protection Agency (Profeco). For any dispute, the parties submit to the competent courts of the State of Mexico, without prejudice to the rights the law grants to consumers."}]},
+{"titulo":"17. CONTACT","contenido":[
 {"tipo":"lista","elementos":["Email: {info}","Address: Calle Yuca, Casa 54, Colonia Las Vegas, Texcoco, State of Mexico."]}]}
 ]}

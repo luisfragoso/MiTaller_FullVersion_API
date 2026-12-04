@@ -1,0 +1,55 @@
+{
+  "version": "2026-12-03",
+  "customer": {
+    "es": {
+      "title": "Antes de empezar",
+      "intro": "MiTaller te conecta con talleres. Lee y marca cada punto para confirmar que lo entiendes.",
+      "statements": [
+        { "id": "c-role", "text": "Entiendo que MiTaller es una plataforma que me comunica con talleres. MiTaller no revisa ni repara vehículos y no presta los servicios de los talleres." },
+        { "id": "c-deal", "text": "Entiendo que el precio, la garantía y el pago de cada servicio los acuerdo directamente con el taller, y que cualquier reclamo por una mala reparación o un mal servicio lo hago con el taller que me atendió." },
+        { "id": "c-emergency", "text": "Entiendo que el reporte de accidente y la asistencia vial solo avisan a mis contactos o al taller, y que en una emergencia debo llamar al 911." },
+        { "id": "c-docs", "text": "Leí y acepto los Términos y Condiciones y el Aviso de Privacidad." }
+      ],
+      "signatureLabel": "Escribe tu nombre completo como firma",
+      "button": "Entiendo y acepto"
+    },
+    "en": {
+      "title": "Before you start",
+      "intro": "MiTaller connects you with repair shops. Read and check each point to confirm you understand it.",
+      "statements": [
+        { "id": "c-role", "text": "I understand that MiTaller is a platform that connects me with repair shops. MiTaller does not inspect or repair vehicles and does not provide the shops' services." },
+        { "id": "c-deal", "text": "I understand that I agree on the price, warranty and payment of each service directly with the shop, and that any claim about a bad repair or bad service is made to the shop that served me." },
+        { "id": "c-emergency", "text": "I understand that the accident report and roadside assistance only notify my contacts or the shop, and that in an emergency I must call 911." },
+        { "id": "c-docs", "text": "I have read and accept the Terms and Conditions and the Privacy Notice." }
+      ],
+      "signatureLabel": "Type your full name as your signature",
+      "button": "I understand and accept"
+    }
+  },
+  "workshop": {
+    "es": {
+      "title": "Antes de empezar",
+      "intro": "MiTaller es tu herramienta para administrar el taller y comunicarte con tus clientes. Lee y marca cada punto para confirmar que lo entiendes.",
+      "statements": [
+        { "id": "w-role", "text": "Entiendo que MiTaller es una plataforma que solo me conecta y me comunica con mis clientes. MiTaller no forma parte del trato entre mi taller y mis clientes." },
+        { "id": "w-payment", "text": "Entiendo que el cobro de mis servicios es entre mi cliente y yo: MiTaller no cobra por mí, no garantiza que mis clientes me paguen y no responde por lo que me deban." },
+        { "id": "w-work", "text": "Entiendo que soy responsable de los trabajos que realizo, de los precios y garantías que ofrezco y de los datos de mis clientes que capturo, igual que mis empleados." },
+        { "id": "w-docs", "text": "Leí y acepto los Términos y Condiciones, el Aviso de Privacidad y el Contrato de Encargo de Tratamiento de Datos." }
+      ],
+      "signatureLabel": "Escribe tu nombre completo como firma",
+      "button": "Entiendo y acepto"
+    },
+    "en": {
+      "title": "Before you start",
+      "intro": "MiTaller is your tool to run your shop and communicate with your customers. Read and check each point to confirm you understand it.",
+      "statements": [
+        { "id": "w-role", "text": "I understand that MiTaller is a platform that only connects me and lets me communicate with my customers. MiTaller is not part of the deal between my shop and my customers." },
+        { "id": "w-payment", "text": "I understand that payment for my services is between my customer and me: MiTaller does not collect on my behalf, does not guarantee that my customers pay me and is not liable for what they owe me." },
+        { "id": "w-work", "text": "I understand that I am responsible for the work I do, the prices and warranties I offer and the customer data I enter, as are my employees." },
+        { "id": "w-docs", "text": "I have read and accept the Terms and Conditions, the Privacy Notice and the Data Processing Agreement." }
+      ],
+      "signatureLabel": "Type your full name as your signature",
+      "button": "I understand and accept"
+    }
+  }
+}

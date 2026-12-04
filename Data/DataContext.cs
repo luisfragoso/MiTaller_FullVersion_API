@@ -168,6 +168,7 @@ namespace MiTaller.Data
         public DbSet<CommunityVote> CommunityVotes { get; set; }
         public DbSet<CommunitySettings> CommunitySettings { get; set; }
         public DbSet<MiTaller.Models.Settings.ContactSettings> ContactSettings { get; set; }
+        public DbSet<MiTaller.Models.Legal.LegalAcceptance> LegalAcceptances { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -189,6 +190,7 @@ namespace MiTaller.Data
                    .HasIndex(a => new { a.ChangedByUserId, a.ChangedAt });
 
             builder.Entity<WorkshopSubscription>().HasIndex(s => s.WorkshopId).IsUnique();
+            builder.Entity<MiTaller.Models.Legal.LegalAcceptance>().HasIndex(a => new { a.UserId, a.Version });
             builder.Entity<WorkshopSubscription>()
                    .HasOne(s => s.Workshop).WithMany().HasForeignKey(s => s.WorkshopId).OnDelete(DeleteBehavior.Restrict);
             builder.Entity<WorkshopSubscription>()
