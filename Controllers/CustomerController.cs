@@ -1,4 +1,5 @@
 ﻿using MiTaller.Services;
+using MiTaller.Services.Localization;
 using MiTaller.Models.Domain;
 using MiTaller.Attributes;
 using Microsoft.AspNetCore.Authorization;
@@ -317,6 +318,7 @@ namespace MiTaller.Controllers
                     DeletedAt = null,
                     IsDeleted = false,
                     UserType = UserType.Customer,
+                    PreferredLanguage = Lang.FromRequest(Request),
                     CreatedBy = origin.Origin,
                     CreatedByWorkshopId = origin.WorkshopId,
                     CreatedByAccountId = origin.AccountId,
@@ -348,6 +350,12 @@ namespace MiTaller.Controllers
                 }
 
                 await _context.SaveChangesAsync();
+
+                var workshopName = origin.WorkshopId is Guid wid
+                    ? await _context.Workshops.Where(w => w.Id == wid).Select(w => w.WorkshopName).FirstOrDefaultAsync()
+                    : null;
+                await HttpContext.RequestServices.GetRequiredService<CustomerWelcomeMailer>()
+                    .SendAsync(customer.Email, customer.FullName, workshopName ?? "MiTaller", Lang.FromRequest(Request));
 
                 return Ok(new { customerId = customer.Id, message = "customer-created" });
             }

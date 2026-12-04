@@ -134,6 +134,7 @@ try
     builder.Services.AddScoped<AdminTwoFactorService>();
     builder.Services.AddScoped<SubscriptionService>();
     builder.Services.AddScoped<LegalAcknowledgmentService>();
+    builder.Services.AddScoped<CustomerWelcomeMailer>();
     builder.Services.Configure<MercadoPagoSettings>(builder.Configuration.GetSection("MercadoPago"));
     builder.Services.AddHttpClient<MercadoPagoClient>();
     builder.Services.AddScoped<CommunityService>();

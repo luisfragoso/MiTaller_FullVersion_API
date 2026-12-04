@@ -310,10 +310,8 @@ namespace MiTaller.Controllers
                     var result = await _userManager.CreateAsync(newCustomer, $"MiTaller@{Guid.NewGuid():N}1");
                     if (!result.Succeeded) return BadRequest("unknown-error");
 
-                    var mailLang = Lang.FromRequest(Request);
-                    await _emailSender.SendEmailAsync(newCustomer.Email, T.Get(mailLang, "welcome.subject"),
-                        EmailLayout.Welcome(mailLang, T.Get(mailLang, "welcome.customerHtml", EmailLayout.E(newCustomer.FullName), EmailLayout.E(workshop.WorkshopName)),
-                            T.Get(mailLang, "welcome.customerNext")));
+                    await HttpContext.RequestServices.GetRequiredService<CustomerWelcomeMailer>()
+                        .SendAsync(newCustomer.Email, newCustomer.FullName, workshop.WorkshopName, Lang.FromRequest(Request));
 
                     var notificationSettings = new NotificationSettings
                     {
